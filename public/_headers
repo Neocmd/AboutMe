@@ -1,0 +1,22 @@
+# Header HTTP che Cloudflare aggiunge alle risposte del sito.
+# Astro copia questo file in dist/; Cloudflare lo legge ma non lo pubblica.
+# Documentazione: https://developers.cloudflare.com/workers/static-assets/headers/
+
+# I file in /_astro/ (es. il font) hanno un hash nel nome che cambia a ogni
+# modifica: il browser può tenerli in cache per un anno senza ricontrollarli.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Sicurezza di base per tutte le risposte.
+# - nosniff: il browser non "indovina" il tipo dei file.
+# - Referrer-Policy: agli altri siti arriva solo il dominio, non l'URL completo.
+# - Permissions-Policy: il sito non usa fotocamera, microfono né posizione.
+# - CSP: il sito non può essere incorporato in altri siti (clickjacking) e
+#   non accetta plugin né modifiche all'URL di base. Non limita script e stili:
+#   CSS e dati strutturati sono inline e Cloudflare può aggiungere i suoi
+#   script (es. l'offuscamento delle email).
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'

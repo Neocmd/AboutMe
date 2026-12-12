@@ -13,8 +13,9 @@ export default defineConfig({
   output: 'static',
 
   // Ogni pagina è una cartella con index.html (es. /en/), quindi gli URL
-  // finiscono sempre con "/". Cloudflare Pages fa lo stesso: così URL
-  // canonici, sitemap e link interni coincidono con quelli serviti.
+  // finiscono sempre con "/". Cloudflare fa lo stesso (html_handling in
+  // wrangler.jsonc): così URL canonici, sitemap e link interni coincidono
+  // con quelli serviti.
   trailingSlash: 'always',
 
   // Tutto il CSS (pochi KB) va dentro l'HTML: nessuna richiesta in più che

@@ -1,7 +1,7 @@
 ---
 // Pagina 404 unica per tutto il sito, con il testo in entrambe le lingue:
-// Cloudflare Pages la mostra per qualsiasi indirizzo che non esiste.
-// Senza un 404.html, Pages servirebbe la home anche per gli URL sbagliati.
+// Cloudflare la mostra per qualsiasi indirizzo che non esiste, grazie a
+// "not_found_handling": "404-page" in wrangler.jsonc.
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../data/site';
