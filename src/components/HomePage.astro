@@ -1,10 +1,11 @@
 ---
 // La home, uguale per tutte le lingue: cambia solo `lang`.
-// Versione provvisoria: nei prossimi passi comporrà le sezioni.
+// Versione provvisoria: nei prossimi commit comporrà le sezioni.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from './Header.astro';
 import { site } from '../data/site';
 import type { Lang } from '../i18n/ui';
-import { otherLanguages, useTranslations } from '../i18n/utils';
+import { useTranslations } from '../i18n/utils';
 
 interface Props {
   lang: Lang;
@@ -19,16 +20,10 @@ const t = useTranslations(lang);
   title={`${site.name} — ${site.role[lang]}`}
   description={site.description[lang]}
 >
+  <Header slot="header" lang={lang} />
   <div class="container">
     <h1>{site.name}</h1>
     <p>{site.role[lang]}</p>
     <p>{t('wip')}</p>
-    {
-      otherLanguages(lang).map((other) => (
-        <a href={other.href} hreflang={other.lang} lang={other.lang}>
-          {other.label}
-        </a>
-      ))
-    }
   </div>
 </BaseLayout>

@@ -1,6 +1,8 @@
 ---
 // Struttura comune a tutte le pagine: <html>, <head> con i meta tag per
 // SEO e condivisione social, skip link e <main>.
+// Slot con nome: "head" (tag extra nel <head>), "header" (prima di <main>),
+// "footer" (dopo <main>). Il contenuto senza slot va dentro <main>.
 import { Font } from 'astro:assets';
 import '../styles/global.css';
 import { site } from '../data/site';
@@ -80,11 +82,16 @@ const ogImage = new URL('/og-image.png', Astro.site);
     <meta name="theme-color" content="#0b0f17" media="(prefers-color-scheme: dark)" />
 
     <Font cssVariable="--font-inter" preload />
+
+    {/* Tag aggiuntivi che una pagina vuole mettere nel <head>. */}
+    <slot name="head" />
   </head>
   <body>
     <a class="skip-link" href="#main">{t('skipLink')}</a>
+    <slot name="header" />
     <main id="main" tabindex="-1">
       <slot />
     </main>
+    <slot name="footer" />
   </body>
 </html>

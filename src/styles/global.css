@@ -83,6 +83,15 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* Quando salti a una sezione dal menu, il titolo non finisce sotto
+     l'header fisso (più alto su mobile, dove il menu è su due righe). */
+  scroll-padding-top: 6.5rem;
+}
+
+@media (min-width: 48rem) {
+  html {
+    scroll-padding-top: 5rem;
+  }
 }
 
 body {
