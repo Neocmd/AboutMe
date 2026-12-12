@@ -24,7 +24,8 @@ export const ogLocales: Record<Lang, string> = {
 // L'italiano è la lingua di riferimento: le sue chiavi definiscono il tipo.
 const it = {
   'skipLink': 'Vai al contenuto principale',
-  'wip': 'Sito in costruzione.',
+  'hero.greeting': 'Ciao, sono',
+  'hero.contact': 'Contattami',
   'nav.label': 'Sezioni della pagina',
   'section.about': 'Chi sono',
   'section.skills': 'Competenze',
@@ -42,7 +43,8 @@ export type UiKey = keyof typeof it;
 // e la build si ferma: nessuna traduzione dimenticata va online.
 const en: Record<UiKey, string> = {
   'skipLink': 'Skip to main content',
-  'wip': 'Site under construction.',
+  'hero.greeting': "Hi, I'm",
+  'hero.contact': 'Get in touch',
   'nav.label': 'Page sections',
   'section.about': 'About',
   'section.skills': 'Skills',
