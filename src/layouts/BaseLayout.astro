@@ -1,0 +1,30 @@
+---
+// Struttura comune a tutte le pagine: <html>, <head>, skip link e <main>.
+import { Font } from 'astro:assets';
+import '../styles/global.css';
+import type { Lang } from '../i18n/ui';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+  title: string;
+}
+
+const { lang, title } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <Font cssVariable="--font-inter" preload />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{t('skipLink')}</a>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+  </body>
+</html>
