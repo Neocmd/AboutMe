@@ -1,0 +1,35 @@
+---
+// Sezione "Chi sono": i paragrafi vengono da src/data/site.ts.
+import Section from './Section.astro';
+import { site } from '../data/site';
+import type { Lang } from '../i18n/ui';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<Section id="about" title={t('section.about')}>
+  <div class="text">
+    {site.about[lang].map((paragraph) => <p>{paragraph}</p>)}
+  </div>
+</Section>
+
+<style>
+  .text {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 65ch;
+    color: var(--color-text-muted);
+  }
+
+  /* Il primo paragrafo fa da introduzione: più grande e più scuro. */
+  .text p:first-child {
+    color: var(--color-text);
+    font-size: var(--text-lg);
+  }
+</style>

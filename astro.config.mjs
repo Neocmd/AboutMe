@@ -17,6 +17,12 @@ export default defineConfig({
   // canonici, sitemap e link interni coincidono con quelli serviti.
   trailingSlash: 'always',
 
+  // Tutto il CSS (pochi KB) va dentro l'HTML: nessuna richiesta in più che
+  // blocchi il primo disegno della pagina. Ideale per un sito di una pagina.
+  build: {
+    inlineStylesheets: 'always',
+  },
+
   // Italiano alla radice (/), inglese sotto /en/.
   i18n: {
     locales: ['it', 'en'],
