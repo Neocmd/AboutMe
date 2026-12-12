@@ -1,0 +1,227 @@
+/* ==========================================================================
+   Stile globale
+   1. Variabili: colori (tema chiaro/scuro), tipografia, spaziature
+   2. Reset essenziale
+   3. Tipografia di base
+   4. Accessibilità: focus, skip link, movimento ridotto
+   5. Utility
+   Lo stile delle singole sezioni sta nei rispettivi componenti.
+   ========================================================================== */
+
+/* 1. Variabili ------------------------------------------------------------- */
+
+:root {
+  /* Dice al browser che la pagina supporta entrambi i temi: scrollbar e
+     controlli nativi seguono il tema del sistema operativo. */
+  color-scheme: light dark;
+
+  /* Tema chiaro. Contrasti verificati: testo ≥ 7:1, accento ≥ 5.2:1 (WCAG AA). */
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-border: #e2e8f0;
+  --color-text: #0f172a;
+  --color-text-muted: #475569;
+  --color-accent: #0f766e;
+  --color-accent-strong: #115e59;
+  --color-on-accent: #ffffff;
+
+  /* --font-inter è generata da Astro (vedi `fonts` in astro.config.mjs) e
+     include già un fallback calibrato per evitare spostamenti del layout. */
+  --font-sans: var(--font-inter);
+  --font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Scala tipografica fluida: tra un minimo (mobile) e un massimo (desktop). */
+  --text-sm: 0.875rem;
+  --text-base: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --text-lg: clamp(1.125rem, 1.05rem + 0.35vw, 1.25rem);
+  --text-xl: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
+  --text-2xl: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
+  --text-3xl: clamp(2.25rem, 1.6rem + 3vw, 3.75rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+
+  --radius: 0.75rem;
+  --gutter: clamp(1rem, 4vw, 1.5rem);
+  --content-width: 48rem;
+  --transition: 150ms ease;
+}
+
+/* Tema scuro: si attiva da solo se il sistema operativo è in modalità scura. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #0b0f17;
+    --color-surface: #111827;
+    --color-border: #1f2937;
+    --color-text: #e5e7eb;
+    --color-text-muted: #9ca3af;
+    --color-accent: #5eead4;
+    --color-accent-strong: #99f6e4;
+    --color-on-accent: #042f2e;
+  }
+}
+
+/* 2. Reset essenziale ------------------------------------------------------ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+picture,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+}
+
+/* 3. Tipografia di base ---------------------------------------------------- */
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+p {
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+a {
+  color: var(--color-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: color var(--transition);
+}
+
+a:hover {
+  color: var(--color-accent-strong);
+  text-decoration-thickness: 2px;
+}
+
+code,
+kbd,
+samp {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+::selection {
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+/* 4. Accessibilità --------------------------------------------------------- */
+
+/* Anello di focus ben visibile, solo per la navigazione da tastiera. */
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* <main> riceve il focus dallo skip link: lì il contorno non serve. */
+main:focus {
+  outline: none;
+}
+
+/* Link "Vai al contenuto": nascosto finché non lo raggiungi col Tab. */
+.skip-link {
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-4);
+  z-index: 100;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius);
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* Scorrimento morbido verso le ancore, solo se l'utente non ha chiesto
+   di ridurre le animazioni nelle impostazioni del sistema. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* 5. Utility --------------------------------------------------------------- */
+
+/* Colonna centrata con margini laterali che si adattano allo schermo. */
+.container {
+  width: min(100% - 2 * var(--gutter), var(--content-width));
+  margin-inline: auto;
+}
+
+/* Testo nascosto alla vista ma letto dagli screen reader. */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

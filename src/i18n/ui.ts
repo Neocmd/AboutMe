@@ -1,0 +1,45 @@
+/**
+ * Lingue del sito e testi dell'interfaccia (link, pulsanti, etichette).
+ * I contenuti veri e propri (chi sono, progetti, esperienze…) stanno in src/data/.
+ */
+
+export const languages = {
+  it: 'Italiano',
+  en: 'English',
+} as const;
+
+export type Lang = keyof typeof languages;
+
+export const defaultLang: Lang = 'it';
+
+/** Un testo da scrivere in tutte le lingue del sito: { it: '…', en: '…' }. */
+export type Localized<T = string> = Record<Lang, T>;
+
+/** Codici della lingua per Open Graph (og:locale). */
+export const ogLocales: Record<Lang, string> = {
+  it: 'it_IT',
+  en: 'en_US',
+};
+
+// L'italiano è la lingua di riferimento: le sue chiavi definiscono il tipo.
+const it = {
+  'skipLink': 'Vai al contenuto principale',
+  'wip': 'Sito in costruzione.',
+  'notFound.title': 'Pagina non trovata',
+  'notFound.text': 'La pagina che cerchi non esiste o è stata spostata.',
+  'notFound.back': 'Torna alla home',
+};
+
+export type UiKey = keyof typeof it;
+
+// Se qui manca una chiave presente in `it`, il type check fallisce
+// e la build si ferma: nessuna traduzione dimenticata va online.
+const en: Record<UiKey, string> = {
+  'skipLink': 'Skip to main content',
+  'wip': 'Site under construction.',
+  'notFound.title': 'Page not found',
+  'notFound.text': "The page you are looking for doesn't exist or has been moved.",
+  'notFound.back': 'Back to home',
+};
+
+export const ui: Record<Lang, Record<UiKey, string>> = { it, en };
