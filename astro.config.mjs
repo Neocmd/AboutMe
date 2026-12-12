@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
 
 // https://docs.astro.build/en/reference/configuration-reference/
 export default defineConfig({
@@ -45,5 +46,16 @@ export default defineConfig({
         ],
       },
     },
+  ],
+
+  integrations: [
+    // Genera sitemap-index.xml con tutte le pagine (la 404 è esclusa) e,
+    // per ognuna, il collegamento alla versione nell'altra lingua.
+    sitemap({
+      i18n: {
+        defaultLocale: 'it',
+        locales: { it: 'it', en: 'en' },
+      },
+    }),
   ],
 });
