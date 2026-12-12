@@ -2,6 +2,8 @@
 dist/
 # tipi generati da Astro
 .astro/
+# stato locale di `wrangler dev`
+.wrangler/
 
 # dipendenze
 node_modules/

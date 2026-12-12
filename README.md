@@ -1,0 +1,238 @@
+# Matteo Ciancola — sito personale
+
+Il mio sito da sviluppatore: chi sono, competenze, progetti, esperienza e contatti, in **italiano** (`/`) e **inglese** (`/en/`).
+
+- **Astro 7** con output completamente statico: niente backend e nessun JavaScript inviato al browser
+- **CSS semplice** con variabili, tema chiaro/scuro automatico secondo il sistema operativo
+- **Accessibile**: HTML semantico, contrasti WCAG AA, navigazione da tastiera, skip link
+- **SEO**: title e description per lingua, `hreflang`, Open Graph, dati strutturati, sitemap, `robots.txt`
+- **Cloudflare Workers** (Static Assets) con deploy automatico a ogni push su GitHub
+
+Lighthouse: 100 in prestazioni, accessibilità, best practice e SEO. L'intera pagina pesa circa 55 KB.
+
+---
+
+## Requisiti
+
+- **Node.js 24**. La versione esatta è in [`.node-version`](.node-version) (24.24.0), la stessa usata da Cloudflare per la build. Gestori come [fnm](https://github.com/Schniz/fnm) la leggono da soli; altrimenti installala da [nodejs.org](https://nodejs.org/).
+- **npm**, incluso in Node.js.
+
+## Sviluppo locale
+
+Installa le dipendenze, esattamente le versioni del `package-lock.json`:
+
+```bash
+npm ci
+```
+
+Avvia il server di sviluppo su http://localhost:4321, che si ricarica a ogni modifica:
+
+```bash
+npm run dev
+```
+
+| Comando | Cosa fa |
+|---|---|
+| `npm run dev` | Server di sviluppo con ricarica automatica |
+| `npm run check` | Controllo dei tipi: segnala campi mancanti o sbagliati nei dati |
+| `npm run build` | Controllo dei tipi + build statica nella cartella `dist/` |
+| `npm run preview` | Serve la build di `dist/` per provarla in locale |
+| `npm run preview:cloudflare` | Build + anteprima con il runtime di Cloudflare su http://localhost:8787 (header, pagina 404, redirect come in produzione) |
+
+> In locale la versione inglese si apre su `/en/`, con la barra finale. In produzione `/en` reindirizza da solo a `/en/`.
+
+## Struttura del progetto
+
+```
+├── public/                  copiati così come sono nella build
+│   ├── _headers             header HTTP (cache e sicurezza) applicati da Cloudflare
+│   ├── favicon.svg          icona del sito, più favicon.ico e apple-touch-icon.png
+│   └── og-image.png         anteprima per i social (1200×630)
+├── src/
+│   ├── data/                ← I CONTENUTI: per aggiornare il sito modifichi qui
+│   │   ├── site.ts          nome, ruolo, presentazione, "Chi sono", contatti
+│   │   ├── skills.ts        competenze per gruppo
+│   │   ├── projects.ts      progetti
+│   │   ├── experience.ts    esperienza e formazione
+│   │   └── types.ts         tipi condivisi (es. periodo 'AAAA-MM')
+│   ├── i18n/
+│   │   ├── ui.ts            testi dell'interfaccia (menu, pulsanti, etichette) in IT/EN
+│   │   └── utils.ts         funzioni di supporto (traduzioni, date, URL per lingua)
+│   ├── components/          un componente per sezione (Hero, About, Skills, …)
+│   │   └── sections.ts      elenco e ordine delle sezioni del menu
+│   ├── layouts/
+│   │   └── BaseLayout.astro <html>, <head> con meta tag SEO e Open Graph
+│   ├── pages/               ogni file è un URL
+│   │   ├── index.astro      home italiana  →  /
+│   │   ├── en/index.astro   home inglese   →  /en/
+│   │   ├── 404.astro        pagina 404 bilingue
+│   │   └── robots.txt.ts    robots.txt generato dal dominio
+│   └── styles/global.css    colori, tipografia, stili comuni
+├── astro.config.mjs         dominio, lingue, font, sitemap
+├── wrangler.jsonc           configurazione di Cloudflare Workers
+└── .node-version            versione di Node.js
+```
+
+## Aggiornare i contenuti
+
+I testi stanno nei file di `src/data/`: i componenti non vanno toccati.
+
+| Cosa vuoi cambiare | File |
+|---|---|
+| Nome, ruolo, frase dell'hero, "Chi sono", email, link | `src/data/site.ts` |
+| Competenze | `src/data/skills.ts` |
+| Progetti | `src/data/projects.ts` |
+| Esperienza e formazione | `src/data/experience.ts` |
+| Testi dell'interfaccia (menu, pulsanti, invito nei contatti) | `src/i18n/ui.ts` |
+| Immagine per i social, icone | `public/` (stessi nomi e dimensioni) |
+
+Regole utili:
+
+- **Ogni testo ha due lingue**: `{ it: '…', en: '…' }`. Se ne manca una, `npm run build` si ferma con un errore che indica file e riga. Una traduzione dimenticata non arriva mai online.
+- **Le date si scrivono `'AAAA-MM'`** (es. `'2024-09'`). Il sito le mostra come "set 2024" o "Sep 2024". Se manca `end`, l'attività risulta in corso ("oggi" / "present").
+- **L'ordine nel file è l'ordine sulla pagina.**
+
+Per aggiungere un progetto, copia un blocco in `src/data/projects.ts` e modificalo. I link sono facoltativi:
+
+```ts
+{
+  title: { it: 'Nome del progetto', en: 'Project name' },
+  organization: 'Cliente o contesto',
+  period: { start: '2026-01' },                  // senza "end" = in corso
+  summary: {
+    it: 'Che cos’è e a cosa serve, in una o due frasi.',
+    en: 'What it is and what it does, in one or two sentences.',
+  },
+  highlights: {
+    it: ['Il mio contributo', 'Un risultato concreto'],
+    en: ['My contribution', 'A concrete result'],
+  },
+  tech: ['TypeScript', 'React'],
+  links: {
+    repo: 'https://github.com/Neocmd/nome-repo',
+    demo: 'https://esempio.dev',
+  },
+},
+```
+
+Prima di fare commit, verifica che tutto compili:
+
+```bash
+npm run build
+```
+
+## Flusso di lavoro Git (GitFlow)
+
+| Branch | Ruolo | Su Cloudflare |
+|---|---|---|
+| `main` | Solo ciò che è in produzione | Deploy di produzione a ogni push |
+| `develop` | Integrazione delle modifiche | Anteprima su un indirizzo `*.workers.dev` |
+| `feature/<nome>` | Una modifica alla volta, parte da `develop` | Anteprima propria |
+| `release/<versione>` | Preparazione di una versione, da `develop` verso `main` | Anteprima propria |
+| `hotfix/<nome>` | Correzione urgente, parte da `main` | Anteprima propria |
+
+Nuova modifica:
+
+```bash
+git switch develop
+git pull
+git switch -c feature/nuovo-progetto
+# … modifiche e commit …
+git push -u origin feature/nuovo-progetto
+```
+
+Poi apri una pull request verso `develop` e uniscila con **Create a merge commit**, l'equivalente del `--no-ff` di GitFlow.
+
+Pubblicazione di una nuova versione (esempio `1.1.0`):
+
+```bash
+git switch develop
+git pull
+git switch -c release/1.1.0
+# aggiorna "version" in package.json, poi commit
+git switch main
+git merge --no-ff release/1.1.0
+git tag -a v1.1.0 -m "Versione 1.1.0"
+git push origin main --tags        # ← parte il deploy di produzione
+git switch develop
+git merge --no-ff release/1.1.0
+git push origin develop
+git branch -d release/1.1.0
+```
+
+## Pubblicazione su Cloudflare Workers
+
+Il sito è statico: Cloudflare esegue `npm run build` e pubblica la cartella `dist/` come [Static Assets](https://developers.cloudflare.com/workers/static-assets/) di un Worker, senza codice lato server. Il deploy automatico da GitHub è gestito da [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/).
+
+> **Prima di collegare il repository**, `main` deve contenere il sito con il file `wrangler.jsonc`, quindi almeno la release 1.0.0. Se Cloudflare non trova `wrangler.jsonc`, prova a configurare il progetto da solo e apre una pull request con modifiche che qui non servono.
+
+### 1. Collegare il repository (una volta sola)
+
+1. Nella dashboard di Cloudflare apri [**Workers & Pages**](https://dash.cloudflare.com/?to=/:account/workers-and-pages) → **Create application**.
+2. Scegli **GitHub**, autorizza l'accesso se richiesto e seleziona il repository **AboutMe**.
+3. Configura il progetto:
+
+   | Campo | Valore |
+   |---|---|
+   | Project name | `aboutme` (deve coincidere con `name` in `wrangler.jsonc`, altrimenti la build fallisce) |
+   | Build command | `npm run build` |
+   | Deploy command | `npx wrangler deploy` (predefinito) |
+   | Preview command | `npx wrangler preview` (predefinito) |
+   | Root directory | vuoto |
+
+   La versione di Node.js non va impostata: Cloudflare la legge da `.node-version`.
+
+4. Seleziona **Save and Deploy**. Al termine il sito è online su `https://aboutme.<tuo-sottodominio>.workers.dev`.
+5. In **Settings** → **Build** → **Branch control** verifica che il branch di produzione sia **`main`** e che **Enable Preview Builds** sia attivo.
+
+Da qui in poi:
+
+- **ogni push su `main`** aggiorna il sito in produzione;
+- **ogni push su un altro branch** (`develop`, `feature/*`, …) crea o aggiorna un'**anteprima** con un suo indirizzo `*.workers.dev`. L'indirizzo compare nei log della build e nei commenti delle pull request su GitHub. Le anteprime hanno l'header `X-Robots-Tag: noindex`, quindi Google non le indicizza.
+
+### 2. Registrare il dominio
+
+1. Nella dashboard apri la pagina [**Register domains**](https://dash.cloudflare.com/?to=/:account/registrar/register).
+2. Cerca `matteociancola.dev`, seleziona **Purchase**, scegli la durata, inserisci i dati di contatto e completa l'acquisto.
+
+Cloudflare Registrar vende i domini a prezzo di costo e usa già i nameserver di Cloudflare: non c'è DNS da configurare a mano. I domini `.dev` funzionano solo in HTTPS, e il certificato lo crea Cloudflare in automatico.
+
+### 3. Collegare il dominio al sito
+
+1. **Workers & Pages** → **aboutme** → **Settings** → **Domains & Routes** → **Add** → **Custom Domain**.
+2. Inserisci `matteociancola.dev` e seleziona **Add Custom Domain**. Cloudflare crea il record DNS e il certificato.
+
+Poi, in un branch e con il normale flusso GitFlow, imposta in `wrangler.jsonc`:
+
+```jsonc
+"workers_dev": false,
+```
+
+Così il sito di produzione risponde solo sul tuo dominio e non anche su `*.workers.dev`. Le anteprime dei branch continuano a funzionare. **Non aggiungere `routes` a `wrangler.jsonc`**: il dominio è gestito dalla dashboard, e con `routes` nel file Wrangler lo sovrascriverebbe a ogni deploy.
+
+**Facoltativo: `www`.** Per reindirizzare `www.matteociancola.dev` al dominio principale, vai in **Rules** → **Overview** → **Create rule** → **Redirect Rule**. Puoi partire dal modello per il redirect da WWW al dominio principale, oppure impostare a mano:
+
+- *Request URL*: `https://www.*`
+- *Target URL*: `https://${1}`
+- *Status code*: `301`
+- *Preserve query string*: attivo
+
+Se la dashboard propone di creare un record DNS con proxy per `www`, accetta.
+
+### 4. Dopo la pubblicazione
+
+- **Dominio nel codice**: `site` in `astro.config.mjs` vale `https://matteociancola.dev`. Da qui vengono URL canonici, sitemap, `robots.txt` e Open Graph. Se usi un dominio diverso, cambialo solo lì.
+- **Google Search Console**: aggiungi il dominio e invia la sitemap `https://matteociancola.dev/sitemap-index.xml`.
+- **Anteprima social**: incolla l'URL nel [Post Inspector di LinkedIn](https://www.linkedin.com/post-inspector/) per vedere e aggiornare l'anteprima.
+
+## Note tecniche
+
+- **Header HTTP** (`public/_headers`): gli asset con hash in `/_astro/` restano in cache per un anno. Su tutte le risposte ci sono header di sicurezza: `nosniff`, `Referrer-Policy`, `Permissions-Policy` e una CSP che impedisce di incorporare il sito in altre pagine. La CSP non limita script e stili, che sono inline, e resta compatibile con le funzioni di Cloudflare.
+- **Email**: se nella zona del dominio è attiva *Email Address Obfuscation* (Scrape Shield), Cloudflare può sostituire l'indirizzo con un link che si rivela con un piccolo script. È una protezione dallo spam e funziona con la CSP del sito; se non la vuoi, si disattiva in **Security** → **Settings** della zona.
+- **Script di installazione npm**: in `package.json`, `allowScripts` impedisce a npm di eseguire gli script di installazione di `esbuild` e `workerd`. Non servono, perché i loro binari arrivano già come dipendenze opzionali.
+- **Wrangler** è la CLI di Cloudflare per Workers ed è inclusa come dipendenza di sviluppo: Workers Builds usa quella versione. Per un deploy manuale dal tuo computer (di solito non serve) usa `npx wrangler login` e poi `npm run build && npx wrangler deploy`.
+
+## Crediti
+
+- Font [Inter](https://rsms.me/inter/) di Rasmus Andersson, licenza SIL Open Font License 1.1, tramite [Fontsource](https://fontsource.org/)
+- Icone [Tabler Icons](https://tabler.io/icons), licenza MIT

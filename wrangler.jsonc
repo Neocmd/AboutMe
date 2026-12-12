@@ -1,0 +1,33 @@
+// Configurazione di Cloudflare Workers per il sito.
+// Documentazione: https://developers.cloudflare.com/workers/wrangler/configuration/
+// È la "fonte di verità": le impostazioni qui sovrascrivono quelle della
+// dashboard a ogni deploy, quindi si modificano solo in questo file.
+{
+  // Abilita suggerimenti e controllo degli errori nell'editor.
+  "$schema": "./node_modules/wrangler/config-schema.json",
+
+  // Nome del Worker: deve coincidere con quello creato nella dashboard,
+  // altrimenti la build fallisce. Determina anche l'indirizzo di prova:
+  // https://aboutme.<tuo-sottodominio>.workers.dev
+  "name": "aboutme",
+
+  // Versione del runtime di Workers: si fissa alla creazione del progetto.
+  "compatibility_date": "2026-12-08",
+
+  // Solo file statici, nessun codice lato server (per questo manca "main").
+  "assets": {
+    // La cartella prodotta da `npm run build`.
+    "directory": "./dist/",
+    // Per gli indirizzi inesistenti mostra dist/404.html con stato 404.
+    "not_found_handling": "404-page",
+    // Le pagine-cartella si servono con la barra finale: /en → /en/.
+    "html_handling": "auto-trailing-slash"
+  },
+
+  // Il sito risponde anche su *.workers.dev: serve finché non c'è il dominio.
+  "workers_dev": true,
+
+  // Anteprime dei branch diversi da main (develop, feature/*) su *.workers.dev.
+  // Cloudflare le marca con "X-Robots-Tag: noindex": Google non le indicizza.
+  "preview_urls": true
+}
