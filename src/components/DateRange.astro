@@ -1,0 +1,33 @@
+---
+// Un periodo (es. "set 2024 – oggi") con tag <time> leggibili dalle macchine.
+import type { Period } from '../data/types';
+import type { Lang } from '../i18n/ui';
+import { formatYearMonth, useTranslations } from '../i18n/utils';
+
+interface Props {
+  period: Period;
+  lang: Lang;
+}
+
+const { period, lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<span class="date-range">
+  <time datetime={period.start}>{formatYearMonth(period.start, lang)}</time>
+  {' – '}
+  {
+    period.end ? (
+      <time datetime={period.end}>{formatYearMonth(period.end, lang)}</time>
+    ) : (
+      t('period.present')
+    )
+  }
+</span>
+
+<style>
+  /* Il periodo non si spezza a metà: se non ci sta, va a capo tutto intero. */
+  .date-range {
+    white-space: nowrap;
+  }
+</style>

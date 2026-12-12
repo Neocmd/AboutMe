@@ -1,4 +1,5 @@
 import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from 'astro:i18n';
+import type { YearMonth } from '../data/types';
 import { defaultLang, languages, ui, type Lang, type UiKey } from './ui';
 
 /**
@@ -31,4 +32,17 @@ export function alternateUrls(pathname: string, lang: Lang) {
     lang: other,
     href: getAbsoluteLocaleUrl(other, path),
   }));
+}
+
+/**
+ * Formatta una data 'AAAA-MM' nella lingua della pagina:
+ *   formatYearMonth('2024-09', 'it') // "set 2024"
+ *   formatYearMonth('2024-09', 'en') // "Sep 2024"
+ */
+export function formatYearMonth(value: YearMonth, lang: Lang): string {
+  const [year, month] = value.split('-').map(Number);
+  const date = new Date(Date.UTC(Number(year), Number(month) - 1, 1));
+  return new Intl.DateTimeFormat(lang, { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
+    date,
+  );
 }

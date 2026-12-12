@@ -1,0 +1,49 @@
+---
+// Sezione "Competenze": i gruppi vengono da src/data/skills.ts.
+import Section from './Section.astro';
+import { skills } from '../data/skills';
+import type { Lang } from '../i18n/ui';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<Section id="skills" title={t('section.skills')}>
+  <div class="groups">
+    {
+      skills.map((group) => (
+        <div>
+          <h3>{group.title[lang]}</h3>
+          <ul class="tags">
+            {group.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</Section>
+
+<style>
+  /* Una colonna su mobile, due quando c'è spazio. */
+  .groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-8);
+  }
+
+  h3 {
+    margin-bottom: var(--space-3);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+</style>
