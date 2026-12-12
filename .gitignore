@@ -1,0 +1,20 @@
+# output della build
+dist/
+# tipi generati da Astro
+.astro/
+# stato locale di `wrangler dev`
+.wrangler/
+
+# dipendenze
+node_modules/
+
+# log
+npm-debug.log*
+
+# variabili d'ambiente
+.env
+.env.production
+
+# file di sistema / editor
+.DS_Store
+.idea/

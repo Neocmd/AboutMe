@@ -1,0 +1,93 @@
+---
+// Sezione "Esperienza": linea del tempo da src/data/experience.ts.
+import DateRange from './DateRange.astro';
+import Section from './Section.astro';
+import { experience } from '../data/experience';
+import type { Lang } from '../i18n/ui';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<Section id="experience" title={t('section.experience')}>
+  <ol class="timeline">
+    {
+      experience.map((entry) => (
+        <li class:list={['entry', { current: !entry.period.end }]}>
+          <h3>{entry.role[lang]}</h3>
+          <p class="meta">
+            {entry.organization}
+            <span aria-hidden="true"> · </span>
+            <DateRange period={entry.period} lang={lang} />
+          </p>
+          {entry.kind === 'education' && <p class="badge">{t('experience.education')}</p>}
+          {entry.description && <p class="description">{entry.description[lang]}</p>}
+        </li>
+      ))
+    }
+  </ol>
+</Section>
+
+<style>
+  /* Linea verticale a sinistra, con un pallino per ogni voce. */
+  .timeline {
+    display: grid;
+    gap: var(--space-12);
+    padding: 0 0 0 var(--space-6);
+    border-left: 2px solid var(--color-border);
+    list-style: none;
+  }
+
+  .entry {
+    position: relative;
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .entry::before {
+    content: '';
+    position: absolute;
+    top: 0.35em;
+    left: calc(-1 * var(--space-6) - 7px);
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--color-accent);
+    border-radius: 50%;
+    background-color: var(--color-bg);
+  }
+
+  /* L'esperienza in corso ha il pallino pieno. */
+  .entry.current::before {
+    background-color: var(--color-accent);
+  }
+
+  h3 {
+    font-size: var(--text-lg);
+  }
+
+  .meta {
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  .badge {
+    justify-self: start;
+    padding: 0.125rem var(--space-3);
+    border: 1px solid var(--color-accent);
+    border-radius: 999px;
+    color: var(--color-accent);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .description {
+    max-width: 65ch;
+    color: var(--color-text-muted);
+  }
+</style>

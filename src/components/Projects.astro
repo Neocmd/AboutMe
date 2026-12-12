@@ -1,0 +1,135 @@
+---
+// Sezione "Progetti": una card per ogni progetto di src/data/projects.ts.
+import DateRange from './DateRange.astro';
+import Icon from './Icon.astro';
+import Section from './Section.astro';
+import { projects } from '../data/projects';
+import type { Lang } from '../i18n/ui';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<Section id="projects" title={t('section.projects')}>
+  <ul class="projects">
+    {
+      projects.map((project) => (
+        <li>
+          <article class="card">
+            <h3>{project.title[lang]}</h3>
+            <p class="meta">
+              {project.organization}
+              <span aria-hidden="true"> · </span>
+              <DateRange period={project.period} lang={lang} />
+            </p>
+
+            <p>{project.summary[lang]}</p>
+
+            <ul class="highlights">
+              {project.highlights[lang].map((highlight) => (
+                <li>{highlight}</li>
+              ))}
+            </ul>
+
+            <ul class="tags" aria-label={t('projects.tech')}>
+              {project.tech.map((tech) => (
+                <li>{tech}</li>
+              ))}
+            </ul>
+
+            {project.links && (
+              <p class="links">
+                {project.links.repo && (
+                  <a href={project.links.repo}>
+                    {t('projects.repo')}
+                    <span class="visually-hidden">: {project.title[lang]}</span>
+                    <Icon name="arrow-up-right" />
+                  </a>
+                )}
+                {project.links.demo && (
+                  <a href={project.links.demo}>
+                    {t('projects.demo')}
+                    <span class="visually-hidden">: {project.title[lang]}</span>
+                    <Icon name="arrow-up-right" />
+                  </a>
+                )}
+              </p>
+            )}
+          </article>
+        </li>
+      ))
+    }
+  </ul>
+</Section>
+
+<style>
+  .projects {
+    display: grid;
+    gap: var(--space-6);
+    padding: 0;
+    list-style: none;
+  }
+
+  .card {
+    display: grid;
+    gap: var(--space-4);
+    /* Padding che si riduce sugli schermi stretti, come i margini laterali. */
+    padding: var(--gutter);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background-color: var(--color-surface);
+  }
+
+  h3 {
+    font-size: var(--text-lg);
+  }
+
+  .meta {
+    margin-top: calc(-1 * var(--space-3));
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  /* Elenco con un trattino colorato al posto del pallino. */
+  .highlights {
+    display: grid;
+    gap: var(--space-2);
+    padding: 0;
+    list-style: none;
+    color: var(--color-text-muted);
+  }
+
+  .highlights li {
+    position: relative;
+    padding-left: var(--space-6);
+  }
+
+  .highlights li::before {
+    content: '';
+    position: absolute;
+    top: 0.8em;
+    left: 0;
+    width: 0.75rem;
+    height: 2px;
+    background-color: var(--color-accent);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+  }
+
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-weight: 600;
+  }
+</style>

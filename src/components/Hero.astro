@@ -1,0 +1,97 @@
+---
+// Prima schermata: chi sei in una riga e i pulsanti per contattarti.
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import type { Lang } from '../i18n/ui';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container">
+    <p class="greeting">{t('hero.greeting')}</p>
+    <h1 id="hero-title">{site.name}</h1>
+    <p class="role">{site.role[lang]}</p>
+    <p class="tagline">{site.tagline[lang]}</p>
+
+    <ul class="actions">
+      <li>
+        <a class="button" href="#contact">
+          <Icon name="mail" />
+          {t('hero.contact')}
+        </a>
+      </li>
+      <li>
+        <a class="button button--ghost" href={site.links.github} rel="me">
+          <Icon name="github" />
+          GitHub
+        </a>
+      </li>
+      <li>
+        <a class="button button--ghost" href={site.links.linkedin} rel="me">
+          <Icon name="linkedin" />
+          LinkedIn
+        </a>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-block: var(--space-16) var(--space-16);
+    /* Alone di colore leggero, come nell'immagine di anteprima social. */
+    /* Le dimensioni in % lo fanno sfumare del tutto prima del bordo. */
+    background: radial-gradient(
+      60% 90% at 85% 0%,
+      color-mix(in srgb, var(--color-accent) 14%, transparent),
+      transparent
+    );
+  }
+
+  .greeting {
+    margin-bottom: var(--space-3);
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  h1 {
+    font-size: var(--text-3xl);
+    letter-spacing: -0.03em;
+  }
+
+  .role {
+    margin-top: var(--space-2);
+    font-size: var(--text-xl);
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+
+  .tagline {
+    max-width: 38ch;
+    margin-top: var(--space-6);
+    font-size: var(--text-lg);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-8);
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 48rem) {
+    .hero {
+      padding-block: var(--space-24);
+    }
+  }
+</style>

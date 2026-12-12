@@ -1,0 +1,67 @@
+---
+// Sezione "Contatti": email ben visibile e profili social.
+// Niente modulo di contatto: richiederebbe un backend.
+import Icon from './Icon.astro';
+import Section from './Section.astro';
+import { site } from '../data/site';
+import type { Lang } from '../i18n/ui';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<Section id="contact" title={t('section.contact')}>
+  <p class="intro">{t('contact.intro')}</p>
+
+  <a class="email" href={`mailto:${site.email}`}>
+    <Icon name="mail" />
+    {site.email}
+  </a>
+
+  <ul class="profiles">
+    <li>
+      <a class="button button--ghost" href={site.links.linkedin} rel="me">
+        <Icon name="linkedin" />
+        LinkedIn
+      </a>
+    </li>
+    <li>
+      <a class="button button--ghost" href={site.links.github} rel="me">
+        <Icon name="github" />
+        GitHub
+      </a>
+    </li>
+  </ul>
+</Section>
+
+<style>
+  .intro {
+    max-width: 50ch;
+    font-size: var(--text-lg);
+  }
+
+  .email {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+    font-size: var(--text-xl);
+    font-weight: 600;
+    /* Un indirizzo lungo può andare a capo su schermi molto stretti. */
+    overflow-wrap: anywhere;
+  }
+
+  .profiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-8);
+    padding: 0;
+    list-style: none;
+  }
+</style>

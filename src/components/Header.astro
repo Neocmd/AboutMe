@@ -1,0 +1,149 @@
+---
+// Header fisso in alto: nome, menu delle sezioni e cambio lingua.
+// Su mobile il menu va su una seconda riga e scorre in orizzontale.
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { site } from '../data/site';
+import type { Lang } from '../i18n/ui';
+import { otherLanguages, useTranslations } from '../i18n/utils';
+import { sections } from './sections';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<header class="site-header">
+  <div class="container inner">
+    <a class="brand" href={getRelativeLocaleUrl(lang)}>{site.name}</a>
+
+    <nav class="nav" aria-label={t('nav.label')}>
+      <ul>
+        {
+          sections.map((section) => (
+            <li>
+              <a href={`#${section.id}`}>{t(section.label)}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    {
+      otherLanguages(lang).map((other) => (
+        <a class="lang" href={other.href} hreflang={other.lang} lang={other.lang}>
+          {other.label}
+        </a>
+      ))
+    }
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    border-bottom: 1px solid var(--color-border);
+    /* Sfondo semitrasparente e sfocato: il contenuto si intravede sotto. */
+    background-color: color-mix(in srgb, var(--color-bg) 85%, transparent);
+    backdrop-filter: blur(12px);
+  }
+
+  /* Mobile: nome e lingua sulla prima riga, menu sulla seconda. */
+  .inner {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'brand lang'
+      'nav nav';
+    align-items: center;
+    column-gap: var(--space-4);
+    padding-top: var(--space-3);
+  }
+
+  .brand {
+    grid-area: brand;
+    color: var(--color-text);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+
+  .lang {
+    grid-area: lang;
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .lang:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .nav {
+    grid-area: nav;
+    /* Il menu scorre fino ai bordi dello schermo... */
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+    /* ...e sfuma ai lati per far capire che c'è altro. */
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--gutter),
+      #000 calc(100% - var(--gutter)),
+      transparent
+    );
+  }
+
+  .nav ul {
+    display: flex;
+    gap: var(--space-6);
+    padding: var(--space-2) 0 var(--space-3);
+    list-style: none;
+    white-space: nowrap;
+  }
+
+  .nav a {
+    display: inline-block;
+    padding-block: var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .nav a:hover {
+    color: var(--color-text);
+  }
+
+  /* Desktop: tutto su una riga. */
+  @media (min-width: 48rem) {
+    .inner {
+      grid-template-columns: auto 1fr auto;
+      grid-template-areas: 'brand nav lang';
+      padding-block: var(--space-3);
+    }
+
+    .nav {
+      justify-self: end;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+      mask-image: none;
+    }
+
+    .nav ul {
+      padding: 0;
+    }
+  }
+</style>
