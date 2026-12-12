@@ -1,0 +1,32 @@
+---
+// La home, uguale per tutte le lingue: cambia solo `lang`.
+// Versione provvisoria: nei prossimi passi userà il layout e le sezioni.
+import type { Lang } from '../i18n/ui';
+import { otherLanguages, useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Matteo Ciancola</title>
+  </head>
+  <body>
+    <h1>Matteo Ciancola</h1>
+    <p>{t('wip')}</p>
+    {
+      otherLanguages(lang).map((other) => (
+        <a href={other.href} hreflang={other.lang} lang={other.lang}>
+          {other.label}
+        </a>
+      ))
+    }
+  </body>
+</html>
