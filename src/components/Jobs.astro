@@ -1,0 +1,29 @@
+---
+// I lavori svolti, uno per scheggia. Il titolo dell'elenco lo sente solo chi usa
+// un lettore di schermo.
+import { jobs } from '../data/jobs';
+import type { Lang } from '../i18n/ui';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<h2 class="hidden">{t('jobs.title')}</h2>
+<ul class="jobs">
+  {
+    jobs.map((job) => (
+      <li class="job">
+        <h3>
+          <span class="t label">{job.label[lang]}</span>{' '}
+          <span class="t name">{job.title[lang]}</span>
+        </h3>
+        <p class="t line">{job.text[lang]}</p>
+      </li>
+    ))
+  }
+</ul>

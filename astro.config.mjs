@@ -24,6 +24,14 @@ export default defineConfig({
     inlineStylesheets: 'always',
   },
 
+  // Il vetro (three.js) è un file solo, circa 530 KB, 140 KB compresso: lo scarica
+  // dopo la pagina solo chi può vederlo. Il limite evita un avviso a ogni build.
+  vite: {
+    build: {
+      chunkSizeWarningLimit: 600,
+    },
+  },
+
   // Italiano alla radice (/), inglese sotto /en/.
   i18n: {
     locales: ['it', 'en'],

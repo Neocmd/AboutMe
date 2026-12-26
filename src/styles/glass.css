@@ -1,0 +1,90 @@
+/*
+  Con il vetro attivo (classe "live") i testi del DOM diventano trasparenti: li
+  disegna la scena 3D (src/scripts/glass/), loro restano sopra da selezionare,
+  leggere e premere. Dove non c'è posto per una sola schermata le schegge si
+  mettono in colonna e la pagina scorre (classe "tall").
+*/
+
+/* Senza ancora: ricaricando, il browser ritrova il punto in pixel e non in base al
+   testo in vista, che nella pagina ferma sta più in basso. */
+.live { overflow-anchor: none; }
+.live, .live body { height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: pinch-zoom; }
+.live #glass { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
+.live .cuts, .live .end { display: none; }
+
+/* Ricevono loro il puntatore, non la tela: se no, uscendo dalle lettere, la
+   selezione del testo salta all'inizio della pagina. */
+.live .nav, .live .panel { position: fixed; }
+.live .panel { height: var(--panel-h); }
+.live .hero { display: contents; }
+.live .t { will-change: transform; }
+
+/* Un lavoro per scheggia: i primi due in fila con "Hai un'impresa?", poi giù. */
+.live:not(.tall) .job { position: absolute; box-sizing: content-box; padding: 24px; margin: -24px; }
+.live:not(.tall) .job:nth-child(-n + 2) { top: calc(0.135 * var(--panel-h) - 0.7 * var(--small)); }
+.live:not(.tall) .job:nth-child(1) { left: var(--job-x); width: 18%; }
+.live:not(.tall) .job:nth-child(2) { left: 57.5%; width: 19.5%; }
+.live:not(.tall) .job:nth-child(3) { right: var(--pad); top: 40%; width: 18.5%; }
+.live:not(.tall) .job:nth-child(4) { left: 44%; bottom: calc(1.9 * var(--small)); width: 34%; }
+.live .home .t, .live .home .t * { color: transparent !important; background: none; }
+.live .home .t svg { opacity: 0; }
+.live .home ::selection { background: rgb(62 124 255 / 0.5); }
+.live .measuring .t { transform: none !important; }
+.live .eyebrow { margin-top: calc(0.135 * var(--panel-h) - 0.7 * var(--small)); }
+.live .foot { position: absolute; bottom: calc(1.9 * var(--small)); left: var(--pad); }
+.live .foot + .foot { left: auto; right: var(--pad); }
+.live[data-view='words'] .home, .live[data-view='moving'] .home { visibility: hidden; }
+
+.live .words { position: fixed; inset: 0; opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0s 0.25s; pointer-events: none; }
+.live .words.open { opacity: 1; visibility: visible; transition: opacity 0.4s; pointer-events: auto; }
+.live .words > div { position: absolute; left: 32.4%; width: max(33.9%, min(30rem, 62%)); top: var(--words-top); }
+.live #back {
+  position: absolute;
+  left: var(--back-x);
+  top: var(--back-y);
+  margin: -22px 0 0 calc(var(--back-w) / -2);
+  width: var(--back-w);
+  height: 44px;
+  font-size: max(14.5px, 0.66vw);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 0.18s;
+}
+.live #back:hover, .live .near #back { color: var(--lavender); }
+.live .words.near { cursor: pointer; }
+
+/* Schegge in colonna: la pagina scorre, la tela resta ferma e la segue. ------ */
+
+.live.tall { height: auto; overflow: hidden auto; touch-action: pan-y pinch-zoom; scrollbar-gutter: stable; scrollbar-color: #3a3a42 var(--night); }
+.live.tall:not([data-view='home']) { overflow: hidden; }
+.live.tall body { position: relative; height: var(--page); overflow: visible; touch-action: pan-y pinch-zoom; }
+.live.tall #glass { height: 100lvh; }
+.live.tall .nav, .live.tall .panel { position: absolute; }
+.live.tall .home { --pad: clamp(22px, 6vw, 56px); --small: clamp(12.5px, 1.75vw, 15px); }
+.live.tall .panel { padding-bottom: 88px; }
+.live.tall .sub { --alpha: 0.82; font-size: clamp(16px, 2.7vw, 21px); max-width: 27em; }
+.live.tall .sub br { display: none; }
+.live.tall .pill, .live.tall .more, .live.tall .nav { font-size: clamp(15.5px, 2.2vw, 18px); }
+.live.tall .pill { min-height: 48px; }
+.live.tall .eyebrow { margin-top: clamp(34px, 9vw, 64px); }
+.live.tall .jobs { display: grid; gap: 72px; margin-top: 64px; }
+.live.tall .job .label { font-size: clamp(13px, 1.9vw, 15px); }
+.live.tall .job .name { font-size: clamp(22px, 3.4vw, 28px); }
+.live.tall .job .line { font-size: clamp(16px, 2.2vw, 18px); max-width: 30em; }
+.live.tall .last { display: inline-flex; margin-top: 40px; }
+.live.tall .foot { bottom: 22px; }
+.live.tall .words { overflow-y: auto; }
+.live.tall .words > div { left: 24px; right: 24px; width: auto; max-width: 34rem; padding-bottom: 32px; }
+/* In linea con i testi della prima vista. */
+@media (min-width: 560px) { .live.tall .words > div { left: calc(5.5vw + clamp(22px, 6vw, 56px)); } }
+
+/* Finestre basse: testi più raccolti, perché stiano nella lastra. ---------- */
+@media (max-height: 700px) {
+  .live:not(.tall) .eyebrow { margin-top: calc(0.09 * var(--panel-h)); }
+  .live:not(.tall) .job:nth-child(-n + 2) { top: calc(0.09 * var(--panel-h)); }
+  .live:not(.tall) .sub { margin-top: 14px; font-size: 15px; }
+  .live:not(.tall) .actions { margin-top: 14px; }
+  .live .words { overflow-y: auto; }
+  .live .words > div { padding-bottom: 24px; }
+  .live:not(.tall) .words p { font-size: 14.5px; margin-top: 10px; line-height: 1.5; }
+}

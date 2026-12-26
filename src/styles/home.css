@@ -1,0 +1,169 @@
+/*
+  La home: i testi, la pagina ferma (classe "still") e le cinque parole.
+  Quello che cambia quando c'è il vetro sta in glass.css.
+*/
+
+.waiting body { visibility: hidden; }
+#glass { display: none; }
+
+/* I testi. Con il vetro attivo questi elementi sono trasparenti: il disegno
+   lo fa la tela, loro restano da selezionare, leggere e premere. ---------- */
+
+/* --s vale un'unità del disegno: 1 px con la pagina larga 1945. Con il vetro la
+   ricalcola index.ts dalla larghezza della lastra. */
+.home, .words { --s: 0.0514vw; }
+
+.home {
+  --small: max(12.5px, calc(11 * var(--s)));
+  --gap: 14px;
+}
+
+.nav, .panel { position: relative; }
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 0 calc(var(--pad) - 2px) 0 var(--pad);
+  font-size: max(14.5px, calc(15 * var(--s)));
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.nav ul { display: flex; gap: clamp(20px, calc(40 * var(--s)), 44px); list-style: none; margin: 0; padding: 0; }
+@media (max-width: 700px) and (max-aspect-ratio: 82/100) { .sub br { display: none; } }
+.nav a, .more { white-space: nowrap; display: inline-flex; align-items: center; min-height: 44px; }
+.nav ul a { --from: 0.74; color: rgb(255 255 255 / 0.74); }
+.brand svg { width: 1.2em; height: 1.2em; margin-right: 0.62em; display: block; }
+
+.panel { display: flex; flex-direction: column; align-items: flex-start; padding: 0 var(--pad); }
+
+.eyebrow {
+  --alpha: 0.72;
+  font-size: var(--small);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.72);
+}
+
+h1 {
+  font-size: var(--h1);
+  font-weight: 500;
+  line-height: 0.97;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  margin: 0.32em 0 0 -0.055em;
+  color: #cfcfd4;
+}
+
+.sub {
+  --alpha: 0.74;
+  font-size: max(16px, calc(19 * var(--s)));
+  line-height: 1.5;
+  letter-spacing: -0.005em;
+  margin-top: calc(2.1 * var(--small));
+  color: rgb(255 255 255 / 0.74);
+}
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem calc(2.2 * var(--small)); margin-top: calc(2.5 * var(--small)); }
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: max(44px, calc(44 * var(--s)));
+  padding: 0 1.25em;
+  border-radius: max(5px, calc(6 * var(--s)));
+  background: var(--paper);
+  color: var(--ink);
+  font-size: max(15px, calc(15 * var(--s)));
+  font-weight: 550;
+  letter-spacing: -0.012em;
+}
+
+/* Il pulsante in fondo ai lavori: solo dove le schegge sono in colonna. */
+.last { display: none; }
+
+.more { font-size: max(15px, calc(15 * var(--s))); font-weight: 500; letter-spacing: -0.012em; }
+
+.jobs { list-style: none; margin: 0; padding: 0; }
+.job h3 { font-weight: inherit; }
+.job .label, .job .name { display: block; }
+.job .label { --alpha: 0.74; font-size: max(13px, calc(13 * var(--s))); line-height: 1.4; color: rgb(255 255 255 / 0.74); }
+.job .name { margin: 0.35em 0 0; font-size: max(19px, calc(25 * var(--s))); font-weight: 500; line-height: 1.18; letter-spacing: -0.02em; color: #fff; }
+.job .line { --alpha: 0.76; margin-top: 0.5em; font-size: max(15px, calc(17 * var(--s))); line-height: 1.42; color: rgb(255 255 255 / 0.76); text-wrap: pretty; }
+
+.hero { display: flex; flex-direction: column; align-items: flex-start; }
+
+.foot { --alpha: 0.74; font-size: var(--small); color: rgb(255 255 255 / 0.74); }
+.foot a { display: inline-block; padding: 0.7em 0; margin: -0.7em 0; }
+
+/* La pagina ferma. --------------------------------------------------------- */
+
+.still .home { padding: clamp(16px, 8.5svh, 90px) max(16px, 5.5vw); display: grid; gap: var(--gap); grid-template-rows: auto 1fr; min-height: 100svh; }
+.home { --pad: clamp(24px, 3.2vw, 60px); --h1: clamp(3.4rem, 7vw, 8.5rem); }
+.still .nav { min-height: 72px; background: linear-gradient(100deg, #26262b, #17171b 60%); box-shadow: inset 0 0 0 1px var(--rim); border-radius: 12px; }
+.still .panel { padding: 0; gap: var(--gap); }
+.still .hero { position: relative; isolation: isolate; flex: 1; align-self: stretch; justify-content: center; padding: clamp(2.5rem, 9svh, 6rem) var(--pad); }
+.still .jobs { display: grid; gap: var(--gap); align-self: stretch; }
+@media (min-width: 620px) { .still .jobs { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1080px) { .still .jobs { grid-template-columns: repeat(4, 1fr); } }
+.still .job { padding: 1.5rem 1.5rem 1.7rem; border-radius: 12px; background: linear-gradient(150deg, #26262b, #151518 70%); box-shadow: inset 0 0 0 1px var(--rim); }
+.still .cuts { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; border-radius: 12px; }
+.still .hero::after { content: ''; position: absolute; inset: 0; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--rim); pointer-events: none; }
+.cuts polygon { fill: url(#smoke); stroke: rgb(255 255 255 / 0.2); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.cuts .down { display: none; }
+@media (max-aspect-ratio: 82/100) {
+  .cuts .across { display: none; }
+  .cuts .down { display: inline; }
+  .still .hero { padding-bottom: calc(clamp(2.5rem, 9svh, 6rem) + 11%); }
+}
+.still .panel .foot { display: none; }
+.still .end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; padding: 0 max(24px, 5.5vw) clamp(2rem, 6vh, 4rem); font-size: 14px; }
+.still .end .foot { font-size: inherit; }
+.still .pill:hover { background: var(--green); }
+.still .nav ul a:hover { color: #fff; }
+.still .more:hover, .still .foot a:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+.still .words { padding: clamp(3rem, 10vh, 7rem) max(24px, 5.5vw) clamp(3rem, 10vh, 7rem); }
+.still .words > div { max-width: 40rem; margin-inline: auto; }
+.still #back { display: none; }
+
+/* Le cinque parole. -------------------------------------------------------- */
+
+.words h2 {
+  font-size: max(24px, 1.36vw);
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.022em;
+}
+
+.words p { margin-top: max(15px, 1.05vw); font-size: max(16px, 0.73vw); line-height: 1.72; color: rgb(255 255 255 / 0.72); }
+.words b { font-weight: 600; color: #fff; }
+.words .pill { margin-top: 1.7rem; transition: background 0.16s; }
+.words .pill:hover { background: var(--green); }
+
+/* L'altra lingua: nella barra in alto o, dove non c'è posto, in fondo. */
+.foot .lang { display: none; }
+@media (max-width: 619px) {
+  .nav .lang, .foot .owner { display: none; }
+  .foot .lang { display: inline-block; }
+}
+
+@media (max-width: 480px) {
+  .nav { gap: 1rem; }
+  .nav ul { gap: 18px; }
+  .nav .aside { display: none; }
+}
+
+@media (max-width: 380px) { .nav ul { gap: 12px; } }
+
+@media (max-width: 359px) {
+  .home { --pad: 18px !important; }
+  .nav { font-size: 13.5px !important; gap: 10px; }
+  .nav ul { gap: 13px; }
+}
+
+/* Solo per chi non vede i colori di sfondo. */
+@media (forced-colors: active) { .pill { border: 1px solid; } }
