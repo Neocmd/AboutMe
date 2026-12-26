@@ -11,7 +11,7 @@
 
 /* --s vale un'unità del disegno: 1 px con la pagina larga 1945. Con il vetro la
    ricalcola index.ts dalla larghezza della lastra. */
-.home, .words { --s: 0.0514vw; }
+.home, .words, .demos { --s: 0.0514vw; }
 
 .home {
   --small: max(12.5px, calc(11 * var(--s)));
@@ -143,6 +143,47 @@ h1 {
 .words b { font-weight: 600; color: #fff; }
 .words .pill { margin-top: 1.7rem; transition: background 0.16s; }
 .words .pill:hover { background: var(--green); }
+
+/* I siti da provare, in fondo. ---------------------------------------------- */
+
+.demos { position: relative; padding: clamp(3rem, 10vh, 7rem) max(16px, 5.5%); }
+.peek { display: none; }
+
+.demos h2 {
+  font-size: clamp(2rem, 3.4vw, 4.25rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  color: #cfcfd4;
+}
+
+.demos .intro { margin-top: 1rem; max-width: 38em; font-size: max(16px, calc(19 * var(--s))); color: rgb(255 255 255 / 0.74); text-wrap: pretty; }
+
+.demos ul { display: grid; gap: 14px; margin: clamp(2rem, 5vh, 3.5rem) 0; padding: 0; list-style: none; }
+.demos li { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 12px; background: linear-gradient(150deg, #26262b, #151518 70%); }
+/* Il bordo sta sopra l'immagine. */
+.demos li::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--rim); pointer-events: none; transition: box-shadow 0.18s; }
+.demos img { display: block; width: 100%; height: auto; }
+.demos li > div { flex: 1; display: flex; flex-direction: column; align-items: flex-start; padding: 1.4rem 1.5rem 0.9rem; }
+.demos .label, .demos .name { display: block; }
+.demos .label { font-size: max(13px, calc(13 * var(--s))); line-height: 1.4; color: rgb(255 255 255 / 0.74); }
+.demos .name { margin-top: 0.35em; font-size: max(19px, calc(25 * var(--s))); font-weight: 500; line-height: 1.18; letter-spacing: -0.02em; }
+.demos li p { margin: 0.5em 0 0.7em; font-size: max(16px, calc(17 * var(--s))); line-height: 1.42; color: rgb(255 255 255 / 0.76); text-wrap: pretty; }
+.demos li a { display: inline-flex; align-items: center; min-height: 44px; margin-top: auto; font-size: max(15px, calc(15 * var(--s))); font-weight: 500; letter-spacing: -0.012em; }
+/* Si preme tutta la scheda. */
+.demos li a::after { content: ''; position: absolute; inset: 0; border-radius: 12px; }
+.demos li a:focus-visible { outline: none; }
+.demos li a:focus-visible::after { outline: 2px solid var(--lavender); outline-offset: -2px; }
+.demos li:hover::after { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4); }
+.demos li:hover a { text-decoration: underline; text-underline-offset: 0.3em; }
+.demos .pill { transition: background 0.16s; }
+.demos .pill:hover { background: var(--green); }
+
+@media (min-width: 620px) and (max-width: 899px) {
+  .demos li { flex-direction: row; align-items: center; }
+  .demos img { width: 46%; align-self: stretch; object-fit: cover; object-position: left; }
+}
+@media (min-width: 900px) { .demos ul { grid-template-columns: repeat(3, 1fr); } }
 
 /* L'altra lingua: nella barra in alto o, dove non c'è posto, in fondo. */
 .foot .lang { display: none; }

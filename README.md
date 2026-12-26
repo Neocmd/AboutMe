@@ -1,6 +1,6 @@
 # Matteo Ciancola — sito personale
 
-Il sito con cui mi presento a chi ha un'impresa e vuole un sito semplice, che dia risalto al suo marchio. È una sola schermata: una lastra di vetro scuro rotta in schegge, che si inclina verso il puntatore. Sopra ci sono il messaggio e i lavori che ho svolto; un clic la manda in pezzi e mostra che cosa metto in un sito. In **italiano** (`/`) e **inglese** (`/en/`).
+Il sito con cui mi presento a chi ha un'impresa e vuole un sito semplice, che dia risalto al suo marchio. Si apre con una lastra di vetro scuro rotta in schegge, che si inclina verso il puntatore. Sopra ci sono il messaggio e i lavori che ho svolto; un clic la manda in pezzi e mostra che cosa metto in un sito. Scorrendo, sotto ci sono tre siti da provare, di attività inventate. In **italiano** (`/`) e **inglese** (`/en/`).
 
 Online su **https://matteociancola.dev**.
 
@@ -11,7 +11,7 @@ Online su **https://matteociancola.dev**.
 - **SEO**: title e description per lingua, `hreflang`, Open Graph, dati strutturati, sitemap, `robots.txt`
 - **Cloudflare Workers** (Static Assets) con deploy automatico a ogni push su GitHub
 
-La pagina pesa circa 190 KB compressa: 6 KB di HTML e CSS, 137 KB di vetro e 48 KB di carattere, più circa 10 KB per le statistiche di Cloudflare se sono attive (vedi le note tecniche). Chi vede la pagina ferma non scarica il vetro.
+La pagina pesa circa 190 KB compressa: 7 KB di HTML e CSS, 137 KB di vetro e 48 KB di carattere, più circa 10 KB per le statistiche di Cloudflare se sono attive (vedi le note tecniche). Chi vede la pagina ferma non scarica il vetro. Le immagini dei tre siti da provare si aggiungono a parte: da 65 a 150 KB in tutto, secondo lo schermo.
 
 ---
 
@@ -49,12 +49,15 @@ npm run dev
 ```
 ├── public/                  copiati così come sono nella build
 │   ├── _headers             header HTTP (cache e sicurezza) applicati da Cloudflare
+│   ├── demo/                i tre siti da provare, già costruiti: non si modificano qui
 │   ├── favicon.svg          icona del sito, più favicon.ico e apple-touch-icon.png
 │   └── og-image.png         anteprima per i social (1200×630), più og-image-en.png per l'inglese
 ├── src/
 │   ├── data/                ← I CONTENUTI: per aggiornare il sito modifichi qui
 │   │   ├── site.ts          il messaggio, il pulsante, le cinque parole, l'email già iniziata, i contatti
-│   │   └── jobs.ts          i quattro lavori svolti
+│   │   ├── jobs.ts          i quattro lavori svolti
+│   │   └── demos.ts         i tre siti da provare: testi, immagini, link
+│   ├── assets/demos/        le immagini dei tre siti; la build le rimpicciolisce da sola
 │   ├── i18n/
 │   │   ├── ui.ts            testi dell'interfaccia (etichette, pagina 404) in IT/EN
 │   │   └── utils.ts         funzioni di supporto (traduzioni, URL per lingua, email)
@@ -64,7 +67,8 @@ npm run dev
 │   │   ├── Hero.astro       il messaggio e i due pulsanti
 │   │   ├── Jobs.astro       i lavori, uno per scheggia
 │   │   ├── Foot.astro       il fondo: email, nome, altra lingua
-│   │   └── Words.astro      la seconda vista, "in cinque parole"
+│   │   ├── Words.astro      la seconda vista, "in cinque parole"
+│   │   └── Demos.astro      in fondo: i tre siti da provare
 │   ├── scripts/glass/       il vetro: lo scarica solo chi può vederlo
 │   │   ├── index.ts         la scena, il puntatore, i passaggi tra le due viste
 │   │   ├── cuts.ts          dove passano i tagli, e come evitano i testi
@@ -80,7 +84,7 @@ npm run dev
 │   │   └── robots.txt.ts    robots.txt generato dal dominio
 │   └── styles/
 │       ├── global.css       colori, base, stampa
-│       ├── home.css         i testi e la pagina ferma
+│       ├── home.css         i testi, i siti da provare e la pagina ferma
 │       └── glass.css        cosa cambia quando c'è il vetro
 ├── astro.config.mjs         dominio, lingue, font, sitemap
 ├── wrangler.jsonc           configurazione di Cloudflare Workers
@@ -95,6 +99,7 @@ I testi stanno nei file di `src/data/`: i componenti non vanno toccati.
 |---|---|
 | Messaggio, pulsante, cinque parole, email già iniziata, contatti | `src/data/site.ts` |
 | Lavori svolti | `src/data/jobs.ts` |
+| Siti da provare | `src/data/demos.ts`, immagini in `src/assets/demos/` (2080×1224) |
 | Etichette, pagina 404 | `src/i18n/ui.ts` |
 | Colori | le variabili in cima a `src/styles/global.css`. Nel vetro sono scritti a mano in `src/scripts/glass/`: sfondo e luce in `index.ts`, lastra in `piece.ts`, testi in `sheet.ts`. Le schegge della pagina ferma sono in `home.css`, `Hero.astro` e `404.astro`, la barra del browser sul telefono in `BaseLayout.astro` |
 | Immagini per i social, icone | `public/` (stessi nomi e dimensioni). Le due anteprime social mostrano la domanda e il titolo: se li cambi, vanno rifatte |
@@ -104,6 +109,17 @@ Regole utili:
 - **Ogni testo ha due lingue**: `{ it: '…', en: '…' }`. Se ne manca una, `npm run build` si ferma con un errore che indica file e riga. Una traduzione dimenticata non arriva mai online.
 - **I testi devono stare sulle schegge.** I tagli si spostano da soli per non passare sopra le scritte piccole; se non basta, la pagina passa alle schegge in colonna, che si scorrono. Con frasi molto più lunghe di quelle di adesso succede anche sul computer: dopo una modifica guarda la pagina a 1280×720, in tutte e due le lingue.
 - **I lavori sono quattro**, uno per scheggia. Per cambiarne il numero vanno ridisegnati i tagli in `src/scripts/glass/cuts.ts`.
+- **I siti da provare sono di attività inventate**, e la pagina lo dice due volte: nella frase sotto il titolo e su ogni scheda. Come si aggiornano è spiegato sotto.
+
+### Aggiornare i siti da provare
+
+I tre siti sono progetti a parte: `demo-forno`, `demo-ristrutturazioni` e `demo-salone`, nella stessa cartella che contiene questo repository. Qui c'è solo la loro build, in `public/demo/<nome>/`, e Cloudflare la pubblica così com'è. Dopo una modifica, per esempio al forno:
+
+1. In `demo-forno` esegui `npm run build`.
+2. Svuota `public/demo/forno/` e copiaci dentro il contenuto di `demo-forno/dist/`. Svuotarla serve a non lasciare i file vecchi, che hanno un altro nome.
+3. Se è cambiato l'inizio della pagina, rifai l'immagine in `src/assets/demos/forno.png`.
+
+Per vederli dentro il sito servono `npm run build` e `npm run preview`: con `npm run dev` i loro indirizzi rispondono 404, perché il server di sviluppo di Astro non apre gli `index.html` dentro `public/`.
 
 Prima di fare commit, verifica che tutto compili:
 
@@ -229,11 +245,11 @@ Se la dashboard propone di creare un record DNS con proxy per `www`, accetta.
 
 ## Note tecniche
 
-- **Il vetro**: la scena 3D disegna le schegge e i testi; gli stessi testi restano nel DOM, trasparenti e sovrapposti al disegno, così si selezionano, si leggono con un lettore di schermo e si premono. Sugli schermi larghi tutto sta in una schermata, su telefoni e tablet le schegge si mettono in colonna e la pagina scorre. La seconda vista ha un suo indirizzo (`#parole`, `#words` in inglese), quindi il tasto Indietro del browser la chiude.
+- **Il vetro**: la scena 3D disegna le schegge e i testi; gli stessi testi restano nel DOM, trasparenti e sovrapposti al disegno, così si selezionano, si leggono con un lettore di schermo e si premono. Sugli schermi larghi la lastra sta in una schermata, su telefoni e tablet le schegge si mettono in colonna. La tela resta ferma e la lastra segue lo scorrimento; quando è uscita dallo schermo il disegno si ferma. La seconda vista ha un suo indirizzo (`#parole`, `#words` in inglese), quindi il tasto Indietro del browser la chiude. Anche i siti da provare ne hanno uno, `#demo`.
 - **La pagina ferma**: l'HTML pubblicato è già completo. Il vetro parte sopra solo se il browser ha WebGL 2 e il visitatore non ha chiesto meno animazioni. Se non arriva entro tre secondi, o se la scheda grafica smette di rispondere, resta la pagina ferma. Lo stesso succede in stampa.
 - **three.js** è fissato alla versione 0.169: `piece.ts` modifica gli shader di quella versione. Se lo aggiorni, controlla che il vetro si veda come prima.
 - **Font**: Inter viene dal pacchetto npm `@fontsource-variable/inter` ed è pubblicato in `/_astro/fonts/`, quindi i visitatori non contattano servizi esterni.
-- **Header HTTP** (`public/_headers`): gli asset con hash in `/_astro/` restano in cache per un anno. Su tutte le risposte ci sono header di sicurezza: `nosniff`, `Referrer-Policy`, `Permissions-Policy` e una CSP che impedisce di incorporare il sito in altre pagine. La CSP non limita script e stili, perché alcuni sono inline, e resta compatibile con le funzioni di Cloudflare.
+- **Header HTTP** (`public/_headers`): gli asset con hash in `/_astro/` restano in cache per un anno, compresi quelli dei siti da provare, che hanno anche `X-Robots-Tag: noindex` perché le attività sono inventate. Su tutte le risposte ci sono header di sicurezza: `nosniff`, `Referrer-Policy`, `Permissions-Policy` e una CSP che impedisce di incorporare il sito in altre pagine. La CSP non limita script e stili, perché alcuni sono inline, e resta compatibile con le funzioni di Cloudflare.
 - **Web Analytics**: sui domini gestiti da Cloudflare le statistiche sono attive di default. Cloudflare inserisce nelle pagine uno script di circa 10 KB che non usa cookie e non raccoglie dati personali. I dati si vedono nella pagina [**Web Analytics**](https://dash.cloudflare.com/?to=/:account/web-analytics) della dashboard, dove con **Manage site** puoi disattivarle (**Disable**) o escludere i visitatori europei (**Enable, excluding visitor data in the EU**).
 - **Email**: se nella zona del dominio è attiva *Email Address Obfuscation* (Scrape Shield), Cloudflare può sostituire l'indirizzo con un link che si rivela con un piccolo script. È una protezione dallo spam e funziona con la CSP del sito; se non la vuoi, si disattiva in **Security** → **Settings** della zona.
 - **Script di installazione npm**: in `package.json`, `allowScripts` impedisce a npm di eseguire gli script di installazione di `esbuild` e `workerd`. Non servono, perché i loro binari arrivano già come dipendenze opzionali.

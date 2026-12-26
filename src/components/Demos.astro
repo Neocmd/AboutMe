@@ -1,0 +1,48 @@
+---
+// Tre siti da provare, in fondo alla pagina: le attività sono inventate, i siti no.
+import { Image } from 'astro:assets';
+import { demos, demosText } from '../data/demos';
+import { site } from '../data/site';
+import type { Lang } from '../i18n/ui';
+import { mailTo } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<section class="demos" id="demo" aria-labelledby="demo-title">
+  {/* Sul computer la lastra riempie lo schermo: questo dice che sotto c'è altro. */}
+  <a class="peek" href="#demo">{demosText.title[lang]}&nbsp;↓</a>
+  <h2 id="demo-title">{demosText.title[lang]}</h2>
+  <p class="intro">{demosText.intro[lang]}</p>
+  <ul>
+    {
+      demos.map((demo) => (
+        <li>
+          <Image
+            src={demo.image}
+            alt={demo.alt[lang]}
+            widths={[400, 640, 900, 1280]}
+            sizes="(min-width: 900px) 30vw, (min-width: 620px) 40vw, 92vw"
+            quality={80}
+          />
+          <div>
+            <h3>
+              <span class="label">{demo.label[lang]}</span>{' '}
+              <span class="name" lang="it">{demo.name}</span>
+            </h3>
+            <p>{demo.text[lang]}</p>
+            {/* Il link copre tutta la scheda (vedi home.css). */}
+            <a href={demo.href} hreflang="it">
+              {demosText.open[lang]}<span class="hidden">: {demo.name}</span>&nbsp;→
+            </a>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+  <a class="pill" href={mailTo(lang)}>{site.action[lang]}</a>
+</section>
