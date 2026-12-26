@@ -145,7 +145,7 @@ git push -u origin feature/nuovo-progetto
 
 Poi apri una pull request verso `develop` e uniscila con **Create a merge commit**, l'equivalente del `--no-ff` di GitFlow.
 
-Pubblicazione di una nuova versione (esempio `1.1.0`):
+Pubblicazione di una nuova versione (esempio `1.1.0`). Il tag è il numero di versione senza `v`, uguale a `version` in `package.json`, come `1.0.0` e `1.0.1`:
 
 ```bash
 git switch develop
@@ -154,13 +154,19 @@ git switch -c release/1.1.0
 # aggiorna "version" in package.json, poi commit
 git switch main
 git merge --no-ff release/1.1.0
-git tag -a v1.1.0 -m "Versione 1.1.0"
-git push origin main --tags        # ← parte il deploy di produzione
+git tag -a 1.1.0 -m "Versione 1.1.0"
+git push origin main 1.1.0         # ← parte il deploy di produzione
 git switch develop
 git merge --no-ff release/1.1.0
 git push origin develop
 git branch -d release/1.1.0
 ```
+
+In alternativa, dal sito di GitHub:
+1. Pubblica il branch `release/1.1.0` e apri una pull request verso `main`.
+2. Uniscila con **Create a merge commit**.
+3. Crea il tag da **Releases** → **Draft a new release**: tag `1.1.0`, target `main`.
+4. Riporta la release in `develop` con `git merge --no-ff release/1.1.0`.
 
 ## Pubblicazione su Cloudflare Workers
 
