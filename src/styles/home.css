@@ -11,7 +11,7 @@
 
 /* --s vale un'unità del disegno: 1 px con la pagina larga 1945. Con il vetro la
    ricalcola index.ts dalla larghezza della lastra. */
-.home, .words { --s: 0.0514vw; }
+.home, .words, .demos { --s: 0.0514vw; }
 
 .home {
   --small: max(12.5px, calc(11 * var(--s)));
@@ -143,6 +143,31 @@ h1 {
 .words b { font-weight: 600; color: #fff; }
 .words .pill { margin-top: 1.7rem; transition: background 0.16s; }
 .words .pill:hover { background: var(--green); }
+
+/* I siti da provare, in fondo: testo e un filo, come le cinque parole. ------ */
+
+.demos { position: relative; padding: clamp(2rem, 8vh, 5rem) max(16px, 5.5%) clamp(2.5rem, 8vh, 6rem); }
+.demos h2 { font-size: max(12.5px, calc(11 * var(--s))); font-weight: 500; line-height: 1.4; letter-spacing: 0.2em; text-transform: uppercase; color: rgb(255 255 255 / 0.72); }
+.demos .down { display: none; }
+.demos ul { margin: 1.4rem 0 0; padding: 0; list-style: none; border-bottom: 1px solid var(--rim); }
+.demos li { position: relative; display: grid; gap: 0.5rem 2rem; padding: 1.5rem 0 0.9rem; border-top: 1px solid var(--rim); }
+.demos .label, .demos .name { display: block; }
+.demos .label { font-size: max(13px, calc(13 * var(--s))); line-height: 1.4; color: rgb(255 255 255 / 0.74); }
+.demos .name { margin-top: 0.35em; font-size: max(19px, calc(25 * var(--s))); font-weight: 500; line-height: 1.18; letter-spacing: -0.02em; }
+.demos p { font-size: max(16px, calc(17 * var(--s))); line-height: 1.42; color: rgb(255 255 255 / 0.76); text-wrap: pretty; }
+.demos a { display: inline-flex; align-items: center; justify-self: start; min-height: 44px; font-size: max(15px, calc(15 * var(--s))); font-weight: 500; letter-spacing: -0.012em; white-space: nowrap; transition: color 0.18s; }
+/* Si preme tutta la riga. */
+.demos a::after { content: ''; position: absolute; inset: 0; }
+.demos a:focus-visible { outline: none; }
+.demos a:focus-visible::after { outline: 2px solid var(--lavender); outline-offset: -2px; border-radius: 3px; }
+.demos .go { transition: translate 0.18s; }
+.demos li:hover a { color: var(--lavender); }
+.demos li:hover .go { translate: 4px; }
+
+@media (min-width: 900px) {
+  .demos li { grid-template-columns: 1fr 1.4fr auto; align-items: center; padding: 1.5rem 0; }
+  .demos a { justify-self: end; }
+}
 
 /* L'altra lingua: nella barra in alto o, dove non c'è posto, in fondo. */
 .foot .lang { display: none; }

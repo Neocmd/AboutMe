@@ -11,7 +11,8 @@
  *
  * Sugli schermi larghi il messaggio e i quattro lavori stanno ognuno sulla sua
  * scheggia, in una sola schermata. Dove non c'è posto le schegge si mettono in
- * colonna e la pagina scorre (classe "tall").
+ * colonna (classe "tall"). La lastra scorre con la pagina: sotto ci sono i siti da
+ * provare, che sono HTML normale.
  */
 import {
   ACESFilmicToneMapping,
@@ -49,12 +50,15 @@ const headline = $('h1');
 const jobs = [...document.querySelectorAll('.job')];
 const moreLink = $<HTMLAnchorElement>('#more');
 const words = $('.words');
+const demos = $('.demos');
 const title = $('#words-title');
 const backButton = $('#back');
 
 interface PageLayout extends Layout {
-  /** Schegge in colonna, e la pagina scorre. */
+  /** Schegge in colonna, più alte dello schermo. */
   tall: boolean;
+  /** Dove finisce la lastra, con il suo margine, e cominciano i siti da provare. */
+  page: number;
   /** Le misure con cui è stata disposta: se non cambiano, non si rifà. */
   size: string;
   nav: Box;
@@ -86,6 +90,8 @@ interface State {
   pace: number;
   before: number;
   settled: boolean;
+  /** La lastra è uscita dallo schermo, e la tela è già stata svuotata. */
+  gone: boolean;
   /** Dov'era la pagina prima che il vetro la coprisse (ricarica, ritorno da un altro sito). */
   scroll: number | null;
 }
@@ -99,7 +105,7 @@ function stayStill() {
   root.classList.remove('waiting', 'live', 'tall');
   root.classList.add('still');
   delete root.dataset.view;
-  home.inert = words.inert = false;
+  home.inert = words.inert = demos.inert = false;
   words.classList.remove('open', 'near');
   const styled = document.querySelectorAll('.t, .nav, .panel');
   [root, home, words, backButton, ...styled].forEach((element) => element.removeAttribute('style'));
@@ -160,6 +166,7 @@ async function start() {
   const layout: PageLayout = {
     W: 1, H: 1, S: 1, gap: 14, radius: 20, scroll: 0,
     tall: false,
+    page: 0,
     size: '',
     nav: { x: 0, y: 0, w: 1, h: 1 },
     panel: { x: 0, y: 0, w: 1, h: 1 },
@@ -174,7 +181,7 @@ async function start() {
   const state: State = {
     view: 'home', want: 'home', flight: null, returning: false,
     showSliver: false, sliver: 0, nudge: [0, 0],
-    effort: 1, slow: 0, pace: 0, before: 0, settled: false,
+    effort: 1, slow: 0, pace: 0, before: 0, settled: false, gone: false,
     scroll: keep,
   };
 
@@ -191,7 +198,7 @@ async function start() {
 
   function measure() {
     if (!running) return;
-    // Provare la forma larga riporta la pagina in cima: poi si torna dov'era.
+    // Cambiando forma cambia anche l'altezza della pagina: poi si torna dov'era.
     const keep = state.scroll ?? scrollY;
     state.scroll = null;
     home.classList.add('measuring');
@@ -201,7 +208,7 @@ async function start() {
     home.classList.remove('measuring');
     layout.size = sizeNow();
     const { W, H, S, tall } = layout;
-    if (tall) scrollTo(0, keep);
+    scrollTo({ top: keep, behavior: 'instant' });
 
     // La scheggia "Indietro", in frazioni dello schermo.
     const k = max(W / 1918, 0.55);
@@ -251,7 +258,7 @@ async function start() {
 
     navSheet.prepare();
     panelSheet.prepare();
-    layout.scroll = tall ? scrollY : 0;
+    layout.scroll = scrollY;
     pieces.forEach((piece, i) => {
       piece.uniforms.uFar.value = tall ? 0.078 : FAR[i];
       piece.uniforms.uNear.value = tall ? 0.078 : 0.09;
@@ -304,10 +311,9 @@ async function start() {
     set('--s', `${bw / 1730}px`);
     set('--pad', tall ? '' : `${max(24, 58 * S)}px`);
     set('--h1', `${tall ? min(w * 0.205, 52 + w * 0.07) : min(w * 0.078, panel.h * 0.2) * size}px`);
-    if (tall) {
-      panel.h = panelEl.offsetHeight;
-      root.style.setProperty('--page', `${panel.y + panel.h + my}px`);
-    }
+    if (tall) panel.h = panelEl.offsetHeight;
+    layout.page = panel.y + panel.h + my;
+    root.style.setProperty('--page', `${layout.page}px`);
     set('--panel-h', `${panel.h}px`);
     // Il primo lavoro sta a fianco del titolo, mai sopra.
     set('--job-x', tall ? '' : `${max(0.33 * w, headline.offsetLeft + headline.offsetWidth + 26)}px`);
@@ -510,7 +516,7 @@ async function start() {
   function setView(view: State['view']) {
     state.view = view;
     root.dataset.view = view;
-    home.inert = view !== 'home';
+    home.inert = demos.inert = view !== 'home';
     words.inert = view === 'home';
   }
 
@@ -609,6 +615,16 @@ async function start() {
   let last = performance.now();
   let sinceCut = 0;
   function frame(ms: number) {
+    // Con la lastra fuori dallo schermo non c'è niente da muovere: si disegna una
+    // volta vuoto, e basta.
+    const gone = scrollY > layout.page - 2 && state.view === 'home' && !state.flight;
+    if (gone && state.gone) {
+      last = ms;
+      return;
+    }
+    state.gone = gone;
+    slab.visible = !gone;
+
     const now = ms / 1000;
     const real = clamp((ms - last) / 1000, 0.001, 0.2);
     const dt = min(real, 0.05);
@@ -625,7 +641,7 @@ async function start() {
     tilt.y = chase(tilt.y, nx * 7 - 1.2, dt, 0.3);
     tilt.x = chase(tilt.x, -ny * 5.5 + 0.8, dt, 0.3);
     block.rotation.set((tilt.x * PI) / 180, (tilt.y * PI) / 180, 0);
-    layout.scroll = layout.tall ? scrollY : 0;
+    layout.scroll = scrollY;
     slab.position.y = layout.scroll;
     block.updateMatrixWorld();
 
@@ -682,16 +698,20 @@ async function start() {
   }
 
   function stop() {
-    const reading = state.want === 'words';
+    const reading = state.want === 'words' ? words : scrollY > layout.page / 2 ? demos : null;
     running = false;
     timers.forEach(clearTimeout);
     stayStill();
-    // Chi stava leggendo le cinque parole le ritrova.
-    if (reading) words.scrollIntoView();
+    // Chi stava leggendo le cinque parole, o guardando i siti da provare, li ritrova.
+    reading?.scrollIntoView();
   }
 
   /* Avvio. */
   measure();
+  // Chi apre l'indirizzo dei siti da provare: la pagina ferma, da cui il browser ha
+  // preso la misura, è più lunga. Ricaricando, invece, vale il punto in cui si era.
+  const [visit] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+  if (location.hash === `#${demos.id}` && visit?.type === 'navigate') demos.scrollIntoView({ behavior: 'instant' });
   let resizing = 0;
   addEventListener('resize', () => {
     cancelAnimationFrame(resizing);
