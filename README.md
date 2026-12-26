@@ -2,13 +2,15 @@
 
 Il mio sito da sviluppatore: chi sono, competenze, progetti, esperienza e contatti, in **italiano** (`/`) e **inglese** (`/en/`).
 
-- **Astro 7** con output completamente statico: niente backend e nessun JavaScript inviato al browser
+Online su **https://matteociancola.dev**.
+
+- **Astro 7** con output completamente statico: niente backend e nessun JavaScript nel codice del sito
 - **CSS semplice** con variabili, tema chiaro/scuro automatico secondo il sistema operativo
 - **Accessibile**: HTML semantico, contrasti WCAG AA, navigazione da tastiera, skip link
 - **SEO**: title e description per lingua, `hreflang`, Open Graph, dati strutturati, sitemap, `robots.txt`
 - **Cloudflare Workers** (Static Assets) con deploy automatico a ogni push su GitHub
 
-Lighthouse: 100 in prestazioni, accessibilità, best practice e SEO. L'intera pagina pesa circa 55 KB.
+Lighthouse: 100 in prestazioni, accessibilità, best practice e SEO. L'intera pagina pesa circa 55 KB, più circa 10 KB per le statistiche di Cloudflare se sono attive (vedi le note tecniche).
 
 ---
 
@@ -182,7 +184,7 @@ Il sito è statico: Cloudflare esegue `npm run build` e pubblica la cartella `di
 
    La versione di Node.js non va impostata: Cloudflare la legge da `.node-version`.
 
-4. Seleziona **Save and Deploy**. Al termine il sito è online su `https://aboutme.<tuo-sottodominio>.workers.dev`.
+4. Seleziona **Save and Deploy**. Al termine il sito è online sul dominio collegato al passo 3. Senza dominio, serve `"workers_dev": true` in `wrangler.jsonc` per vederlo su `https://aboutme.<tuo-sottodominio>.workers.dev`.
 5. In **Settings** → **Build** → **Branch control** verifica che il branch di produzione sia **`main`** e che **Enable Preview Builds** sia attivo.
 
 Da qui in poi:
@@ -192,23 +194,29 @@ Da qui in poi:
 
 ### 2. Registrare il dominio
 
-1. Nella dashboard apri la pagina [**Register domains**](https://dash.cloudflare.com/?to=/:account/registrar/register).
-2. Cerca `matteociancola.dev`, seleziona **Purchase**, scegli la durata, inserisci i dati di contatto e completa l'acquisto.
+Prima di iniziare, verifica l'email del tuo account Cloudflare: senza un'email verificata non si possono registrare domini.
 
-Cloudflare Registrar vende i domini a prezzo di costo e usa già i nameserver di Cloudflare: non c'è DNS da configurare a mano. I domini `.dev` funzionano solo in HTTPS, e il certificato lo crea Cloudflare in automatico.
+1. Nella dashboard apri la pagina [**Register domains**](https://dash.cloudflare.com/?to=/:account/registrar/register).
+2. Cerca `matteociancola.dev`, seleziona **Purchase** e scegli la durata. Il rinnovo automatico è attivo di default.
+3. Inserisci i dati di contatto, solo con caratteri ASCII (per esempio "Citta" invece di "Città"), poi il pagamento, e seleziona **Complete purchase**.
+
+Cloudflare Registrar vende i domini a prezzo di costo, anche al rinnovo, e usa già i nameserver di Cloudflare: non c'è DNS da configurare a mano. I dati di contatto sono obbligatori, ma Cloudflare li oscura nel WHOIS pubblico quando il registro lo permette. I domini `.dev` funzionano solo in HTTPS, e il certificato lo crea Cloudflare in automatico.
+
+**DNSSEC (consigliato).** Aggiunge una firma ai record DNS, così nessuno può falsificare l'indirizzo del sito.
+
+1. Apri [**Manage Domains**](https://dash.cloudflare.com/?to=/:account/registrar/domains) e seleziona **Manage** su `matteociancola.dev`.
+2. Vai in **Configuration** → **Enable DNSSEC**.
+
+In alternativa: **DNS** → **Settings** → **Enable DNSSEC**. La finestra che si apre mostra i valori del record DS: per un dominio registrato su Cloudflare non vanno copiati da nessuna parte, li invia Cloudflare.
+
+Cloudflare firma subito la zona e invia da solo il record DS al registro: possono servire uno o due giorni. Quando ha finito, in **DNS** → **Settings** la sezione DNSSEC risulta attiva.
 
 ### 3. Collegare il dominio al sito
 
 1. **Workers & Pages** → **aboutme** → **Settings** → **Domains & Routes** → **Add** → **Custom Domain**.
 2. Inserisci `matteociancola.dev` e seleziona **Add Custom Domain**. Cloudflare crea il record DNS e il certificato.
 
-Poi, in un branch e con il normale flusso GitFlow, imposta in `wrangler.jsonc`:
-
-```jsonc
-"workers_dev": false,
-```
-
-Così il sito di produzione risponde solo sul tuo dominio e non anche su `*.workers.dev`. Le anteprime dei branch continuano a funzionare. **Non aggiungere `routes` a `wrangler.jsonc`**: il dominio è gestito dalla dashboard, e con `routes` nel file Wrangler lo sovrascriverebbe a ogni deploy.
+In `wrangler.jsonc` c'è `"workers_dev": false`, quindi il sito di produzione risponde solo sul tuo dominio e non anche su `*.workers.dev`. Le anteprime dei branch continuano a funzionare, perché dipendono da `"preview_urls"`. **Non aggiungere `routes` a `wrangler.jsonc`**: il dominio è gestito dalla dashboard, e con `routes` nel file Wrangler lo sovrascriverebbe a ogni deploy.
 
 **Facoltativo: `www`.** Per reindirizzare `www.matteociancola.dev` al dominio principale, vai in **Rules** → **Overview** → **Create rule** → **Redirect Rule**. Puoi partire dal modello per il redirect da WWW al dominio principale, oppure impostare a mano:
 
@@ -228,6 +236,7 @@ Se la dashboard propone di creare un record DNS con proxy per `www`, accetta.
 ## Note tecniche
 
 - **Header HTTP** (`public/_headers`): gli asset con hash in `/_astro/` restano in cache per un anno. Su tutte le risposte ci sono header di sicurezza: `nosniff`, `Referrer-Policy`, `Permissions-Policy` e una CSP che impedisce di incorporare il sito in altre pagine. La CSP non limita script e stili, che sono inline, e resta compatibile con le funzioni di Cloudflare.
+- **Web Analytics**: sui domini gestiti da Cloudflare le statistiche sono attive di default. Cloudflare inserisce nelle pagine uno script di circa 10 KB che non usa cookie e non raccoglie dati personali. I dati si vedono nella pagina [**Web Analytics**](https://dash.cloudflare.com/?to=/:account/web-analytics) della dashboard, dove con **Manage site** puoi disattivarle (**Disable**) o escludere i visitatori europei (**Enable, excluding visitor data in the EU**).
 - **Email**: se nella zona del dominio è attiva *Email Address Obfuscation* (Scrape Shield), Cloudflare può sostituire l'indirizzo con un link che si rivela con un piccolo script. È una protezione dallo spam e funziona con la CSP del sito; se non la vuoi, si disattiva in **Security** → **Settings** della zona.
 - **Script di installazione npm**: in `package.json`, `allowScripts` impedisce a npm di eseguire gli script di installazione di `esbuild` e `workerd`. Non servono, perché i loro binari arrivano già come dipendenze opzionali.
 - **Wrangler** è la CLI di Cloudflare per Workers ed è inclusa come dipendenza di sviluppo: Workers Builds usa quella versione. Per un deploy manuale dal tuo computer (di solito non serve) usa `npx wrangler login` e poi `npm run build && npx wrangler deploy`.

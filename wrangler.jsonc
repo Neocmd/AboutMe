@@ -7,8 +7,9 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
 
   // Nome del Worker: deve coincidere con quello creato nella dashboard,
-  // altrimenti la build fallisce. Determina anche l'indirizzo di prova:
-  // https://aboutme.<tuo-sottodominio>.workers.dev
+  // altrimenti la build fallisce. Compare anche negli indirizzi delle
+  // anteprime: https://<anteprima>-aboutme.<tuo-sottodominio>.workers.dev,
+  // dove <anteprima> deriva dal nome del branch.
   "name": "aboutme",
 
   // Versione del runtime di Workers: si fissa alla creazione del progetto.
@@ -24,10 +25,19 @@
     "html_handling": "auto-trailing-slash"
   },
 
-  // Il sito risponde anche su *.workers.dev: serve finché non c'è il dominio.
-  "workers_dev": true,
+  // Il sito di produzione risponde solo sul dominio (matteociancola.dev),
+  // collegato dalla dashboard come Custom Domain: niente copia su *.workers.dev.
+  // Non aggiungere "routes": sovrascriverebbe il dominio a ogni deploy.
+  "workers_dev": false,
 
   // Anteprime dei branch diversi da main (develop, feature/*) su *.workers.dev.
+  // Funzionano anche con "workers_dev": false, perché sono un'impostazione a sé.
   // Cloudflare le marca con "X-Robots-Tag: noindex": Google non le indicizza.
-  "preview_urls": true
+  "preview_urls": true,
+
+  // Impostazioni proprie delle anteprime, lette da `npx wrangler preview`:
+  // il comando che Workers Builds esegue per i branch diversi da main.
+  // Il blocco è obbligatorio anche se vuoto. Qui resta vuoto perché il sito
+  // non ha variabili né binding da distinguere tra produzione e anteprima.
+  "previews": {}
 }
