@@ -1,9 +1,10 @@
 ---
 // La home, uguale per tutte le lingue: cambia solo `lang`.
-// Una sola schermata: una lastra di vetro fumé rotta in schegge, con il messaggio
-// e i lavori stampati sopra. Senza JavaScript, senza WebGL o con le animazioni
+// Una lastra di vetro fumé rotta in schegge, con il messaggio e i lavori stampati
+// sopra; scorrendo, sotto, tre siti da provare. Senza JavaScript, senza WebGL o con le animazioni
 // ridotte la stessa pagina resta ferma, ed è completa (classe "still").
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Demos from './Demos.astro';
 import Foot from './Foot.astro';
 import Header from './Header.astro';
 import Hero from './Hero.astro';
@@ -70,7 +71,8 @@ const person = {
     </main>
   </div>
   <Words lang={lang} />
-  {/* Nella pagina ferma il fondo è qui, sotto le cinque parole. */}
+  <Demos lang={lang} />
+  {/* Nella pagina ferma il fondo è qui, sotto i siti da provare. */}
   <footer class="end"><Foot lang={lang} /></footer>
 </BaseLayout>
 
