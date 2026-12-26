@@ -1,19 +1,19 @@
 ---
 // La home, uguale per tutte le lingue: cambia solo `lang`.
-// Compone le sezioni nell'ordine in cui appaiono nella pagina.
+// Una sola schermata: una lastra di vetro fumé rotta in schegge, con il messaggio
+// e i lavori stampati sopra. Senza JavaScript, senza WebGL o con le animazioni
+// ridotte la stessa pagina resta ferma, ed è completa (classe "still").
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Foot from './Foot.astro';
 import Header from './Header.astro';
 import Hero from './Hero.astro';
-import About from './About.astro';
-import Skills from './Skills.astro';
-import Projects from './Projects.astro';
-import Experience from './Experience.astro';
-import Contact from './Contact.astro';
-import Footer from './Footer.astro';
-import { experience } from '../data/experience';
+import Jobs from './Jobs.astro';
+import Words from './Words.astro';
+import '../styles/home.css';
+import '../styles/glass.css';
 import { site } from '../data/site';
-import { skills } from '../data/skills';
 import type { Lang } from '../i18n/ui';
+import { mailTo } from '../i18n/utils';
 
 interface Props {
   lang: Lang;
@@ -22,38 +22,62 @@ interface Props {
 const { lang } = Astro.props;
 
 // Dati strutturati (schema.org/Person): descrivono chi sei ai motori di
-// ricerca in un formato standard. Sono costruiti dai file di dati.
-const currentJob = experience.find((entry) => entry.kind === 'work' && !entry.period.end);
+// ricerca in un formato standard.
 const person = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: site.name,
   jobTitle: site.role[lang],
+  description: site.description[lang],
   url: new URL(Astro.url.pathname, Astro.site).href,
   email: `mailto:${site.email}`,
   sameAs: [site.links.github, site.links.linkedin],
-  ...(currentJob && {
-    worksFor: { '@type': 'Organization', name: currentJob.organization },
-  }),
-  knowsAbout: skills.flatMap((group) => group.items),
 };
 ---
 
-<BaseLayout
-  lang={lang}
-  title={`${site.name} — ${site.role[lang]}`}
-  description={site.description[lang]}
->
+<BaseLayout lang={lang} title={site.title[lang]} description={site.description[lang]} class="still">
   <Fragment slot="head">
     <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
+    {/* Prima del primo disegno: il vetro parte solo se il movimento è gradito e
+        c'è WebGL. Mentre arriva la pagina aspetta, ma al massimo tre secondi:
+        poi si mostra quella ferma, che è completa. */}
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const webgl = () => {
+          try {
+            return !!document.createElement('canvas').getContext('webgl2');
+          } catch {
+            return false;
+          }
+        };
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches || !webgl()) return;
+        root.classList.add('waiting');
+        setTimeout(() => root.classList.remove('waiting'), 3000);
+      })();
+    </script>
   </Fragment>
 
-  <Header slot="header" lang={lang} />
-  <Hero lang={lang} />
-  <About lang={lang} />
-  <Skills lang={lang} />
-  <Projects lang={lang} />
-  <Experience lang={lang} />
-  <Contact lang={lang} />
-  <Footer slot="footer" lang={lang} />
+  <canvas id="glass" aria-hidden="true"></canvas>
+  <div class="home" id="home">
+    <Header lang={lang} />
+    <main class="panel">
+      <Hero lang={lang} />
+      <Jobs lang={lang} />
+      {/* Con le schegge in colonna la pagina scorre: il pulsante torna in fondo. */}
+      <a class="t pill last" href={mailTo(lang)}>{site.action[lang]}</a>
+      <Foot lang={lang} />
+    </main>
+  </div>
+  <Words lang={lang} />
+  {/* Nella pagina ferma il fondo è qui, sotto le cinque parole. */}
+  <footer class="end"><Foot lang={lang} /></footer>
 </BaseLayout>
+
+<script>
+  // Chi vede la pagina ferma non scarica il vetro. Se non arriva, si resta fermi.
+  const root = document.documentElement;
+  if (root.classList.contains('waiting')) {
+    import('../scripts/glass').catch(() => root.classList.remove('waiting'));
+  }
+</script>

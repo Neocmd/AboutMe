@@ -1,16 +1,17 @@
 # Matteo Ciancola — sito personale
 
-Il mio sito da sviluppatore: chi sono, competenze, progetti, esperienza e contatti, in **italiano** (`/`) e **inglese** (`/en/`).
+Il sito con cui mi presento a chi ha un'impresa e vuole un sito semplice, che dia risalto al suo marchio. È una sola schermata: una lastra di vetro scuro rotta in schegge, che si inclina verso il puntatore. Sopra ci sono il messaggio e i lavori che ho svolto; un clic la manda in pezzi e mostra che cosa metto in un sito. In **italiano** (`/`) e **inglese** (`/en/`).
 
 Online su **https://matteociancola.dev**.
 
-- **Astro 7** con output completamente statico: niente backend e nessun JavaScript nel codice del sito
-- **CSS semplice** con variabili, tema chiaro/scuro automatico secondo il sistema operativo
-- **Accessibile**: HTML semantico, contrasti WCAG AA, navigazione da tastiera, skip link
+- **Astro 7** con output completamente statico: niente backend
+- **Vetro in WebGL** con [three.js](https://threejs.org/), ospitato sul sito stesso: i visitatori non contattano servizi esterni
+- **CSS semplice** con variabili
+- **Accessibile**: HTML semantico, testo vero che si seleziona, navigazione da tastiera; senza JavaScript, senza WebGL o con le animazioni ridotte la pagina resta ferma, ed è completa
 - **SEO**: title e description per lingua, `hreflang`, Open Graph, dati strutturati, sitemap, `robots.txt`
 - **Cloudflare Workers** (Static Assets) con deploy automatico a ogni push su GitHub
 
-Lighthouse: 100 in prestazioni, accessibilità, best practice e SEO. L'intera pagina pesa circa 55 KB, più circa 10 KB per le statistiche di Cloudflare se sono attive (vedi le note tecniche).
+La pagina pesa circa 190 KB compressa: 6 KB di HTML e CSS, 137 KB di vetro e 48 KB di carattere, più circa 10 KB per le statistiche di Cloudflare se sono attive (vedi le note tecniche). Chi vede la pagina ferma non scarica il vetro.
 
 ---
 
@@ -49,19 +50,27 @@ npm run dev
 ├── public/                  copiati così come sono nella build
 │   ├── _headers             header HTTP (cache e sicurezza) applicati da Cloudflare
 │   ├── favicon.svg          icona del sito, più favicon.ico e apple-touch-icon.png
-│   └── og-image.png         anteprima per i social (1200×630)
+│   └── og-image.png         anteprima per i social (1200×630), più og-image-en.png per l'inglese
 ├── src/
 │   ├── data/                ← I CONTENUTI: per aggiornare il sito modifichi qui
-│   │   ├── site.ts          nome, ruolo, presentazione, "Chi sono", contatti
-│   │   ├── skills.ts        competenze per gruppo
-│   │   ├── projects.ts      progetti
-│   │   ├── experience.ts    esperienza e formazione
-│   │   └── types.ts         tipi condivisi (es. periodo 'AAAA-MM')
+│   │   ├── site.ts          il messaggio, il pulsante, le cinque parole, l'email già iniziata, i contatti
+│   │   └── jobs.ts          i quattro lavori svolti
 │   ├── i18n/
-│   │   ├── ui.ts            testi dell'interfaccia (menu, pulsanti, etichette) in IT/EN
-│   │   └── utils.ts         funzioni di supporto (traduzioni, date, URL per lingua)
-│   ├── components/          un componente per sezione (Hero, About, Skills, …)
-│   │   └── sections.ts      elenco e ordine delle sezioni del menu
+│   │   ├── ui.ts            testi dell'interfaccia (etichette, pagina 404) in IT/EN
+│   │   └── utils.ts         funzioni di supporto (traduzioni, URL per lingua, email)
+│   ├── components/
+│   │   ├── HomePage.astro   la pagina: mette insieme tutto il resto
+│   │   ├── Header.astro     la barra in alto, con il segno di Mark.astro
+│   │   ├── Hero.astro       il messaggio e i due pulsanti
+│   │   ├── Jobs.astro       i lavori, uno per scheggia
+│   │   ├── Foot.astro       il fondo: email, nome, altra lingua
+│   │   └── Words.astro      la seconda vista, "in cinque parole"
+│   ├── scripts/glass/       il vetro: lo scarica solo chi può vederlo
+│   │   ├── index.ts         la scena, il puntatore, i passaggi tra le due viste
+│   │   ├── cuts.ts          dove passano i tagli, e come evitano i testi
+│   │   ├── piece.ts         il materiale e le schegge
+│   │   ├── sheet.ts         la stampa dei testi sul vetro
+│   │   └── geometry.ts      i conti
 │   ├── layouts/
 │   │   └── BaseLayout.astro <html>, <head> con meta tag SEO e Open Graph
 │   ├── pages/               ogni file è un URL
@@ -69,7 +78,10 @@ npm run dev
 │   │   ├── en/index.astro   home inglese   →  /en/
 │   │   ├── 404.astro        pagina 404 bilingue
 │   │   └── robots.txt.ts    robots.txt generato dal dominio
-│   └── styles/global.css    colori, tipografia, stili comuni
+│   └── styles/
+│       ├── global.css       colori, base, stampa
+│       ├── home.css         i testi e la pagina ferma
+│       └── glass.css        cosa cambia quando c'è il vetro
 ├── astro.config.mjs         dominio, lingue, font, sitemap
 ├── wrangler.jsonc           configurazione di Cloudflare Workers
 └── .node-version            versione di Node.js
@@ -81,41 +93,17 @@ I testi stanno nei file di `src/data/`: i componenti non vanno toccati.
 
 | Cosa vuoi cambiare | File |
 |---|---|
-| Nome, ruolo, frase dell'hero, "Chi sono", email, link | `src/data/site.ts` |
-| Competenze | `src/data/skills.ts` |
-| Progetti | `src/data/projects.ts` |
-| Esperienza e formazione | `src/data/experience.ts` |
-| Testi dell'interfaccia (menu, pulsanti, invito nei contatti) | `src/i18n/ui.ts` |
-| Immagine per i social, icone | `public/` (stessi nomi e dimensioni) |
+| Messaggio, pulsante, cinque parole, email già iniziata, contatti | `src/data/site.ts` |
+| Lavori svolti | `src/data/jobs.ts` |
+| Etichette, pagina 404 | `src/i18n/ui.ts` |
+| Colori | le variabili in cima a `src/styles/global.css`. Nel vetro sono scritti a mano in `src/scripts/glass/`: sfondo e luce in `index.ts`, lastra in `piece.ts`, testi in `sheet.ts`. Le schegge della pagina ferma sono in `home.css`, `Hero.astro` e `404.astro`, la barra del browser sul telefono in `BaseLayout.astro` |
+| Immagini per i social, icone | `public/` (stessi nomi e dimensioni). Le due anteprime social mostrano la domanda e il titolo: se li cambi, vanno rifatte |
 
 Regole utili:
 
 - **Ogni testo ha due lingue**: `{ it: '…', en: '…' }`. Se ne manca una, `npm run build` si ferma con un errore che indica file e riga. Una traduzione dimenticata non arriva mai online.
-- **Le date si scrivono `'AAAA-MM'`** (es. `'2024-09'`). Il sito le mostra come "set 2024" o "Sep 2024". Se manca `end`, l'attività risulta in corso ("oggi" / "present").
-- **L'ordine nel file è l'ordine sulla pagina.**
-
-Per aggiungere un progetto, copia un blocco in `src/data/projects.ts` e modificalo. I link sono facoltativi:
-
-```ts
-{
-  title: { it: 'Nome del progetto', en: 'Project name' },
-  organization: 'Cliente o contesto',
-  period: { start: '2026-01' },                  // senza "end" = in corso
-  summary: {
-    it: 'Che cos’è e a cosa serve, in una o due frasi.',
-    en: 'What it is and what it does, in one or two sentences.',
-  },
-  highlights: {
-    it: ['Il mio contributo', 'Un risultato concreto'],
-    en: ['My contribution', 'A concrete result'],
-  },
-  tech: ['TypeScript', 'React'],
-  links: {
-    repo: 'https://github.com/Neocmd/nome-repo',
-    demo: 'https://esempio.dev',
-  },
-},
-```
+- **I testi devono stare sulle schegge.** I tagli si spostano da soli per non passare sopra le scritte piccole; se non basta, la pagina passa alle schegge in colonna, che si scorrono. Con frasi molto più lunghe di quelle di adesso succede anche sul computer: dopo una modifica guarda la pagina a 1280×720, in tutte e due le lingue.
+- **I lavori sono quattro**, uno per scheggia. Per cambiarne il numero vanno ridisegnati i tagli in `src/scripts/glass/cuts.ts`.
 
 Prima di fare commit, verifica che tutto compili:
 
@@ -138,9 +126,9 @@ Nuova modifica:
 ```bash
 git switch develop
 git pull
-git switch -c feature/nuovo-progetto
+git switch -c feature/nuova-modifica
 # … modifiche e commit …
-git push -u origin feature/nuovo-progetto
+git push -u origin feature/nuova-modifica
 ```
 
 Poi apri una pull request verso `develop` e uniscila con **Create a merge commit**, l'equivalente del `--no-ff` di GitFlow.
@@ -241,7 +229,11 @@ Se la dashboard propone di creare un record DNS con proxy per `www`, accetta.
 
 ## Note tecniche
 
-- **Header HTTP** (`public/_headers`): gli asset con hash in `/_astro/` restano in cache per un anno. Su tutte le risposte ci sono header di sicurezza: `nosniff`, `Referrer-Policy`, `Permissions-Policy` e una CSP che impedisce di incorporare il sito in altre pagine. La CSP non limita script e stili, che sono inline, e resta compatibile con le funzioni di Cloudflare.
+- **Il vetro**: la scena 3D disegna le schegge e i testi; gli stessi testi restano nel DOM, trasparenti e sovrapposti al disegno, così si selezionano, si leggono con un lettore di schermo e si premono. Sugli schermi larghi tutto sta in una schermata, su telefoni e tablet le schegge si mettono in colonna e la pagina scorre. La seconda vista ha un suo indirizzo (`#parole`, `#words` in inglese), quindi il tasto Indietro del browser la chiude.
+- **La pagina ferma**: l'HTML pubblicato è già completo. Il vetro parte sopra solo se il browser ha WebGL 2 e il visitatore non ha chiesto meno animazioni. Se non arriva entro tre secondi, o se la scheda grafica smette di rispondere, resta la pagina ferma. Lo stesso succede in stampa.
+- **three.js** è fissato alla versione 0.169: `piece.ts` modifica gli shader di quella versione. Se lo aggiorni, controlla che il vetro si veda come prima.
+- **Font**: Inter viene dal pacchetto npm `@fontsource-variable/inter` ed è pubblicato in `/_astro/fonts/`, quindi i visitatori non contattano servizi esterni.
+- **Header HTTP** (`public/_headers`): gli asset con hash in `/_astro/` restano in cache per un anno. Su tutte le risposte ci sono header di sicurezza: `nosniff`, `Referrer-Policy`, `Permissions-Policy` e una CSP che impedisce di incorporare il sito in altre pagine. La CSP non limita script e stili, perché alcuni sono inline, e resta compatibile con le funzioni di Cloudflare.
 - **Web Analytics**: sui domini gestiti da Cloudflare le statistiche sono attive di default. Cloudflare inserisce nelle pagine uno script di circa 10 KB che non usa cookie e non raccoglie dati personali. I dati si vedono nella pagina [**Web Analytics**](https://dash.cloudflare.com/?to=/:account/web-analytics) della dashboard, dove con **Manage site** puoi disattivarle (**Disable**) o escludere i visitatori europei (**Enable, excluding visitor data in the EU**).
 - **Email**: se nella zona del dominio è attiva *Email Address Obfuscation* (Scrape Shield), Cloudflare può sostituire l'indirizzo con un link che si rivela con un piccolo script. È una protezione dallo spam e funziona con la CSP del sito; se non la vuoi, si disattiva in **Security** → **Settings** della zona.
 - **Script di installazione npm**: in `package.json`, `allowScripts` impedisce a npm di eseguire gli script di installazione di `esbuild` e `workerd`. Non servono, perché i loro binari arrivano già come dipendenze opzionali.
@@ -249,5 +241,5 @@ Se la dashboard propone di creare un record DNS con proxy per `www`, accetta.
 
 ## Crediti
 
-- Font [Inter](https://rsms.me/inter/) di Rasmus Andersson, licenza SIL Open Font License 1.1, tramite [Fontsource](https://fontsource.org/)
-- Icone [Tabler Icons](https://tabler.io/icons), licenza MIT
+- [three.js](https://threejs.org/), licenza MIT
+- Font [Inter](https://rsms.me/inter/), [SIL Open Font License](https://openfontlicense.org/), tramite [Fontsource](https://fontsource.org/fonts/inter)

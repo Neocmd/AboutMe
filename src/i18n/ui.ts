@@ -1,6 +1,6 @@
 /**
- * Lingue del sito e testi dell'interfaccia (link, pulsanti, etichette).
- * I contenuti veri e propri (chi sono, progetti, esperienze…) stanno in src/data/.
+ * Lingue del sito e testi dell'interfaccia.
+ * I contenuti veri e propri stanno in src/data/.
  */
 
 export const languages = {
@@ -23,25 +23,15 @@ export const ogLocales: Record<Lang, string> = {
 
 // L'italiano è la lingua di riferimento: le sue chiavi definiscono il tipo.
 const it = {
-  'skipLink': 'Vai al contenuto principale',
-  'hero.greeting': 'Ciao, sono',
-  'hero.contact': 'Contattami',
-  'nav.label': 'Sezioni della pagina',
-  'section.about': 'Chi sono',
-  'section.skills': 'Competenze',
-  'section.projects': 'Progetti',
-  'section.experience': 'Esperienza',
-  'section.contact': 'Contatti',
-  'period.present': 'oggi',
-  'projects.tech': 'Tecnologie',
-  'projects.repo': 'Codice sorgente',
-  'projects.demo': 'Demo',
-  'experience.education': 'Formazione',
-  'contact.intro': 'Cerchi uno sviluppatore per il tuo team o hai un progetto da realizzare? Scrivimi: ti rispondo volentieri.',
-  'footer.builtWith': 'Realizzato con',
-  'notFound.title': 'Pagina non trovata',
+  'nav.label': 'Profili e lingua',
+  'nav.write': 'Scrivimi',
+  'jobs.title': 'I miei lavori',
+  // L'indirizzo della seconda vista: matteociancola.dev/#parole
+  'words.id': 'parole',
+  'words.back': 'Indietro',
+  'notFound.title': 'Qui non c’è niente.',
   'notFound.text': 'La pagina che cerchi non esiste o è stata spostata.',
-  'notFound.back': 'Torna alla home',
+  'notFound.back': 'Torna all’inizio',
 };
 
 export type UiKey = keyof typeof it;
@@ -49,25 +39,14 @@ export type UiKey = keyof typeof it;
 // Se qui manca una chiave presente in `it`, il type check fallisce
 // e la build si ferma: nessuna traduzione dimenticata va online.
 const en: Record<UiKey, string> = {
-  'skipLink': 'Skip to main content',
-  'hero.greeting': "Hi, I'm",
-  'hero.contact': 'Get in touch',
-  'nav.label': 'Page sections',
-  'section.about': 'About',
-  'section.skills': 'Skills',
-  'section.projects': 'Projects',
-  'section.experience': 'Experience',
-  'section.contact': 'Contact',
-  'period.present': 'present',
-  'projects.tech': 'Technologies',
-  'projects.repo': 'Source code',
-  'projects.demo': 'Live demo',
-  'experience.education': 'Education',
-  'contact.intro': "Looking for a developer for your team, or have a project in mind? Drop me a line, I'll be glad to get back to you.",
-  'footer.builtWith': 'Built with',
-  'notFound.title': 'Page not found',
-  'notFound.text': "The page you are looking for doesn't exist or has been moved.",
-  'notFound.back': 'Back to home',
+  'nav.label': 'Profiles and language',
+  'nav.write': 'Email me',
+  'jobs.title': 'My work',
+  'words.id': 'words',
+  'words.back': 'Back',
+  'notFound.title': 'Nothing here.',
+  'notFound.text': 'The page you are looking for doesn’t exist or has been moved.',
+  'notFound.back': 'Back to the home page',
 };
 
 export const ui: Record<Lang, Record<UiKey, string>> = { it, en };

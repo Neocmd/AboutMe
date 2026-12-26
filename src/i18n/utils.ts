@@ -1,11 +1,11 @@
 import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from 'astro:i18n';
-import type { YearMonth } from '../data/types';
+import { site } from '../data/site';
 import { defaultLang, languages, ui, type Lang, type UiKey } from './ui';
 
 /**
  * Restituisce una funzione `t` che legge i testi nella lingua scelta:
  *   const t = useTranslations('en');
- *   t('skipLink'); // "Skip to main content"
+ *   t('notFound.title'); // "Nothing here."
  */
 export function useTranslations(lang: Lang) {
   return (key: UiKey): string => ui[lang][key];
@@ -34,15 +34,8 @@ export function alternateUrls(pathname: string, lang: Lang) {
   }));
 }
 
-/**
- * Formatta una data 'AAAA-MM' nella lingua della pagina:
- *   formatYearMonth('2024-09', 'it') // "set 2024"
- *   formatYearMonth('2024-09', 'en') // "Sep 2024"
- */
-export function formatYearMonth(value: YearMonth, lang: Lang): string {
-  const [year, month] = value.split('-').map(Number);
-  const date = new Date(Date.UTC(Number(year), Number(month) - 1, 1));
-  return new Intl.DateTimeFormat(lang, { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
-    date,
-  );
+/** Il link che apre un'email già iniziata, nella lingua scelta. */
+export function mailTo(lang: Lang) {
+  const { subject, body } = site.mail[lang];
+  return `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.join('\r\n'))}`;
 }

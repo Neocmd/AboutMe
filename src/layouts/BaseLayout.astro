@@ -1,13 +1,12 @@
 ---
 // Struttura comune a tutte le pagine: <html>, <head> con i meta tag per
-// SEO e condivisione social, skip link e <main>.
-// Slot con nome: "head" (tag extra nel <head>), "header" (prima di <main>),
-// "footer" (dopo <main>). Il contenuto senza slot va dentro <main>.
+// SEO e condivisione social. Lo slot "head" aggiunge tag nel <head>; il resto va
+// nel <body>, dove ogni pagina mette il suo <main>.
 import { Font } from 'astro:assets';
 import '../styles/global.css';
 import { site } from '../data/site';
 import { defaultLang, ogLocales, type Lang } from '../i18n/ui';
-import { alternateUrls, useTranslations } from '../i18n/utils';
+import { alternateUrls } from '../i18n/utils';
 
 interface Props {
   lang: Lang;
@@ -16,20 +15,23 @@ interface Props {
   description: string;
   /** Pagine da escludere dai motori di ricerca (es. la 404). */
   noindex?: boolean;
+  /** Classe di <html>. */
+  class?: string;
 }
 
-const { lang, title, description, noindex = false } = Astro.props;
-const t = useTranslations(lang);
+const { lang, title, description, noindex = false, class: className } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const alternates = alternateUrls(Astro.url.pathname, lang);
-const ogImage = new URL('/og-image.png', Astro.site);
+// L'anteprima social contiene la frase della prima schermata: una per lingua.
+const ogImage = new URL(lang === defaultLang ? '/og-image.png' : `/og-image-${lang}.png`, Astro.site);
+const ogImageAlt = `${site.name}. ${site.question[lang]} ${site.headline[lang].join(' ')}`;
 ---
 
-<html lang={lang}>
+<html lang={lang} class={className}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content={site.name} />
@@ -63,7 +65,7 @@ const ogImage = new URL('/og-image.png', Astro.site);
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${site.name} — ${site.role[lang]}`} />
+    <meta property="og:image:alt" content={ogImageAlt} />
     <meta property="og:locale" content={ogLocales[lang]} />
     {
       alternates
@@ -77,9 +79,8 @@ const ogImage = new URL('/og-image.png', Astro.site);
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-    {/* Colore della barra del browser su mobile, per ciascun tema */}
-    <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0b0f17" media="(prefers-color-scheme: dark)" />
+    {/* Colore della barra del browser su mobile. */}
+    <meta name="theme-color" content="#050507" />
 
     <Font cssVariable="--font-inter" preload />
 
@@ -87,11 +88,6 @@ const ogImage = new URL('/og-image.png', Astro.site);
     <slot name="head" />
   </head>
   <body>
-    <a class="skip-link" href="#main">{t('skipLink')}</a>
-    <slot name="header" />
-    <main id="main" tabindex="-1">
-      <slot />
-    </main>
-    <slot name="footer" />
+    <slot />
   </body>
 </html>
