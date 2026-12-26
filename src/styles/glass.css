@@ -61,11 +61,12 @@
 .live .demos { transition: opacity 0.4s; }
 .live .words.open ~ .demos { opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0s 0.25s; }
 
-/* Sul computer la lastra riempie lo schermo, e i siti da provare anche. Il richiamo
-   sta nel margine nero sotto la lastra. */
-.live:not(.tall) .demos { min-height: 100svh; }
-.live:not(.tall) .peek { position: absolute; bottom: 100%; left: 50%; translate: -50%; display: flex; align-items: center; height: 8.5svh; padding: 0 1rem; font-size: max(14.5px, calc(15 * var(--s))); font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; color: rgb(255 255 255 / 0.74); transition: color 0.18s; }
-.live .peek:hover { color: #fff; }
+/* Sul computer la lastra riempie lo schermo: il titolo dei siti da provare sta nel
+   margine nero sotto, così si capisce che la pagina continua. */
+.live:not(.tall) .demos { margin-top: -8.5svh; padding-top: 0; }
+.live:not(.tall) .demos h2 { display: flex; align-items: center; height: 8.5svh; }
+.live:not(.tall) .demos ul { margin-top: 0; }
+.live:not(.tall) .demos .down { display: inline; }
 
 /* Schegge in colonna. -------------------------------------------------------- */
 

@@ -11,7 +11,7 @@ Online su **https://matteociancola.dev**.
 - **SEO**: title e description per lingua, `hreflang`, Open Graph, dati strutturati, sitemap, `robots.txt`
 - **Cloudflare Workers** (Static Assets) con deploy automatico a ogni push su GitHub
 
-La pagina pesa circa 190 KB compressa: 7 KB di HTML e CSS, 137 KB di vetro e 48 KB di carattere, più circa 10 KB per le statistiche di Cloudflare se sono attive (vedi le note tecniche). Chi vede la pagina ferma non scarica il vetro. Le immagini dei tre siti da provare si aggiungono a parte: da 65 a 150 KB in tutto, secondo lo schermo.
+La pagina pesa circa 190 KB compressa: 7 KB di HTML e CSS, 137 KB di vetro e 48 KB di carattere, più circa 10 KB per le statistiche di Cloudflare se sono attive (vedi le note tecniche). Chi vede la pagina ferma non scarica il vetro.
 
 ---
 
@@ -56,8 +56,7 @@ npm run dev
 │   ├── data/                ← I CONTENUTI: per aggiornare il sito modifichi qui
 │   │   ├── site.ts          il messaggio, il pulsante, le cinque parole, l'email già iniziata, i contatti
 │   │   ├── jobs.ts          i quattro lavori svolti
-│   │   └── demos.ts         i tre siti da provare: testi, immagini, link
-│   ├── assets/demos/        le immagini dei tre siti; la build le rimpicciolisce da sola
+│   │   └── demos.ts         i tre siti da provare: testi e link
 │   ├── i18n/
 │   │   ├── ui.ts            testi dell'interfaccia (etichette, pagina 404) in IT/EN
 │   │   └── utils.ts         funzioni di supporto (traduzioni, URL per lingua, email)
@@ -99,7 +98,7 @@ I testi stanno nei file di `src/data/`: i componenti non vanno toccati.
 |---|---|
 | Messaggio, pulsante, cinque parole, email già iniziata, contatti | `src/data/site.ts` |
 | Lavori svolti | `src/data/jobs.ts` |
-| Siti da provare | `src/data/demos.ts`, immagini in `src/assets/demos/` (2080×1224) |
+| Siti da provare | `src/data/demos.ts` |
 | Etichette, pagina 404 | `src/i18n/ui.ts` |
 | Colori | le variabili in cima a `src/styles/global.css`. Nel vetro sono scritti a mano in `src/scripts/glass/`: sfondo e luce in `index.ts`, lastra in `piece.ts`, testi in `sheet.ts`. Le schegge della pagina ferma sono in `home.css`, `Hero.astro` e `404.astro`, la barra del browser sul telefono in `BaseLayout.astro` |
 | Immagini per i social, icone | `public/` (stessi nomi e dimensioni). Le due anteprime social mostrano la domanda e il titolo: se li cambi, vanno rifatte |
@@ -109,7 +108,7 @@ Regole utili:
 - **Ogni testo ha due lingue**: `{ it: '…', en: '…' }`. Se ne manca una, `npm run build` si ferma con un errore che indica file e riga. Una traduzione dimenticata non arriva mai online.
 - **I testi devono stare sulle schegge.** I tagli si spostano da soli per non passare sopra le scritte piccole; se non basta, la pagina passa alle schegge in colonna, che si scorrono. Con frasi molto più lunghe di quelle di adesso succede anche sul computer: dopo una modifica guarda la pagina a 1280×720, in tutte e due le lingue.
 - **I lavori sono quattro**, uno per scheggia. Per cambiarne il numero vanno ridisegnati i tagli in `src/scripts/glass/cuts.ts`.
-- **I siti da provare sono di attività inventate**, e la pagina lo dice due volte: nella frase sotto il titolo e su ogni scheda. Come si aggiornano è spiegato sotto.
+- **I siti da provare sono di attività inventate**, e la pagina lo dice sopra ogni nome. Come si aggiornano è spiegato sotto.
 
 ### Aggiornare i siti da provare
 
@@ -117,7 +116,6 @@ I tre siti sono progetti a parte: `demo-forno`, `demo-ristrutturazioni` e `demo-
 
 1. In `demo-forno` esegui `npm run build`.
 2. Svuota `public/demo/forno/` e copiaci dentro il contenuto di `demo-forno/dist/`. Svuotarla serve a non lasciare i file vecchi, che hanno un altro nome.
-3. Se è cambiato l'inizio della pagina, rifai l'immagine in `src/assets/demos/forno.png`.
 
 Per vederli dentro il sito servono `npm run build` e `npm run preview`: con `npm run dev` i loro indirizzi rispondono 404, perché il server di sviluppo di Astro non apre gli `index.html` dentro `public/`.
 
