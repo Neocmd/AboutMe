@@ -1,0 +1,24 @@
+---
+// La seconda vista: cosa metto in un sito semplice, in cinque parole. Nella pagina
+// in vetro appare quando la lastra va in pezzi; in quella ferma sta sotto.
+import { site } from '../data/site';
+import type { Lang } from '../i18n/ui';
+import { mailTo, useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const { title, items } = site.words[lang];
+---
+
+<section class="words" id={t('words.id')} aria-labelledby="words-title">
+  <div>
+    <h2 id="words-title" tabindex="-1">{title}</h2>
+    {items.map(({ word, text }) => <p><b>{word}</b> — {text}</p>)}
+    <a class="pill" href={mailTo(lang)}>{site.action[lang]}</a>
+  </div>
+  <button id="back" type="button">← {t('words.back')}</button>
+</section>

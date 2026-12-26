@@ -1,0 +1,21 @@
+---
+// Il fondo della pagina: l'email a sinistra, il nome o l'altra lingua a destra.
+import { site } from '../data/site';
+import type { Lang } from '../i18n/ui';
+import { mailTo, otherLanguages } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<p class="t foot"><a href={mailTo(lang)}>{site.email}</a></p>
+<p class="t foot">
+  <span class="owner">© {site.name}</span>
+  {/* Sul telefono, al posto del nome: nella barra in alto non ci sta. */}
+  {otherLanguages(lang).map((other) => (
+    <a class="lang" href={other.href} lang={other.lang} hreflang={other.lang}>{other.label}</a>
+  ))}
+</p>

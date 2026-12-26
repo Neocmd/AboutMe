@@ -1,9 +1,9 @@
 ---
-// Prima schermata: chi sei in una riga e i pulsanti per contattarti.
-import Icon from './Icon.astro';
+// Il messaggio: hai un'impresa? Ti faccio il sito. Il disegno delle schegge si
+// vede solo nella pagina ferma, dove il vetro non c'è.
 import { site } from '../data/site';
 import type { Lang } from '../i18n/ui';
-import { useTranslations } from '../i18n/utils';
+import { mailTo, useTranslations } from '../i18n/utils';
 
 interface Props {
   lang: Lang;
@@ -11,87 +11,36 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const [first, second] = site.headline[lang];
+const [promise, rest] = site.promise[lang];
 ---
 
-<section class="hero" aria-labelledby="hero-title">
-  <div class="container">
-    <p class="greeting">{t('hero.greeting')}</p>
-    <h1 id="hero-title">{site.name}</h1>
-    <p class="role">{site.role[lang]}</p>
-    <p class="tagline">{site.tagline[lang]}</p>
-
-    <ul class="actions">
-      <li>
-        <a class="button" href="#contact">
-          <Icon name="mail" />
-          {t('hero.contact')}
-        </a>
-      </li>
-      <li>
-        <a class="button button--ghost" href={site.links.github} rel="me">
-          <Icon name="github" />
-          GitHub
-        </a>
-      </li>
-      <li>
-        <a class="button button--ghost" href={site.links.linkedin} rel="me">
-          <Icon name="linkedin" />
-          LinkedIn
-        </a>
-      </li>
-    </ul>
+<div class="hero">
+  <svg class="cuts" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="smoke" x1="0" y1="0" x2="1" y2="1">
+        <stop stop-color="#2a2a30"></stop>
+        <stop offset=".45" stop-color="#19191d"></stop>
+        <stop offset="1" stop-color="#121215"></stop>
+      </linearGradient>
+    </defs>
+    <g class="across">
+      <polygon points="0,0 214,0 379,719 333,1000 0,1000"></polygon>
+      <polygon points="226,0 509,0 475,611 391,703"></polygon>
+      <polygon points="521,0 834,0 710,480 487,611"></polygon>
+      <polygon points="391,727 482,628 714,500 857,1000 347,1000"></polygon>
+      <polygon points="846,0 1000,0 1000,1000 870,1000 724,490"></polygon>
+    </g>
+    <g class="down">
+      <polygon points="0,0 1000,0 1000,902 620,934 0,884"></polygon>
+      <polygon points="0,900 620,950 1000,918 1000,1000 0,1000"></polygon>
+    </g>
+  </svg>
+  <p class="t eyebrow">{site.question[lang]}</p>
+  <h1 class="t">{first}<br />{second}</h1>
+  <p class="t sub">{promise}{' '}<br />{rest}</p>
+  <div class="actions">
+    <a class="t pill" href={mailTo(lang)}>{site.action[lang]}</a>
+    <a class="t more" id="more" href={`#${t('words.id')}`}>{site.more[lang]}&nbsp;→</a>
   </div>
-</section>
-
-<style>
-  .hero {
-    padding-block: var(--space-16) var(--space-16);
-    /* Alone di colore leggero, come nell'immagine di anteprima social. */
-    /* Le dimensioni in % lo fanno sfumare del tutto prima del bordo. */
-    background: radial-gradient(
-      60% 90% at 85% 0%,
-      color-mix(in srgb, var(--color-accent) 14%, transparent),
-      transparent
-    );
-  }
-
-  .greeting {
-    margin-bottom: var(--space-3);
-    color: var(--color-accent);
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
-  }
-
-  h1 {
-    font-size: var(--text-3xl);
-    letter-spacing: -0.03em;
-  }
-
-  .role {
-    margin-top: var(--space-2);
-    font-size: var(--text-xl);
-    font-weight: 600;
-    color: var(--color-text-muted);
-  }
-
-  .tagline {
-    max-width: 38ch;
-    margin-top: var(--space-6);
-    font-size: var(--text-lg);
-  }
-
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    margin-top: var(--space-8);
-    padding: 0;
-    list-style: none;
-  }
-
-  @media (min-width: 48rem) {
-    .hero {
-      padding-block: var(--space-24);
-    }
-  }
-</style>
+</div>
